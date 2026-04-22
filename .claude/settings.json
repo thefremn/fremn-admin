@@ -1,0 +1,6 @@
+{
+  "statusLine": {
+    "type": "command",
+    "command": "bash \"D:/Project V2/fremn-admin/.claude/statusline-command.sh\""
+  }
+}

@@ -1,26 +1,143 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
+@custom-variant dark (&:is(.dark *));
+
+/* FREMN Design Tokens */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg:            #0B0E17;
+  --surface:       rgba(26,31,43,0.6);
+  --surface-hover: rgba(26,31,43,0.85);
+  --border:        rgba(255,255,255,0.06);
+  --border-hover:  rgba(30,107,255,0.25);
+  --blue:          #1E6BFF;
+  --blue-dark:     #0F52BA;
+  --cyan:          #5BC0EB;
+  --text-primary:  #F0F4FF;
+  --text-muted:    #6B7A99;
+  --danger:        #f87171;
+  --success:       #4ade80;
+  --warning:       #fbbf24;
+
+  /* shadcn overrides for dark theme */
+  --background:          var(--bg);
+  --foreground:          var(--text-primary);
+  --card:                rgba(26,31,43,0.6);
+  --card-foreground:     var(--text-primary);
+  --popover:             #131720;
+  --popover-foreground:  var(--text-primary);
+  --primary:             var(--blue);
+  --primary-foreground:  #ffffff;
+  --secondary:           rgba(255,255,255,0.05);
+  --secondary-foreground: var(--text-primary);
+  --muted:               rgba(255,255,255,0.04);
+  --muted-foreground:    var(--text-muted);
+  --accent:              rgba(30,107,255,0.1);
+  --accent-foreground:   var(--text-primary);
+  --destructive:         var(--danger);
+  --border:              rgba(255,255,255,0.06);
+  --input:               rgba(255,255,255,0.06);
+  --ring:                rgba(30,107,255,0.4);
+  --radius:              0.625rem;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg:         var(--bg);
+  --color-surface:    var(--surface);
+  --color-blue:       var(--blue);
+  --color-blue-dark:  var(--blue-dark);
+  --color-cyan:       var(--cyan);
+  --color-primary-text: var(--text-primary);
+  --color-muted-text:   var(--text-muted);
+  --color-danger:     var(--danger);
+  --color-success:    var(--success);
+  --color-warning:    var(--warning);
+
+  --color-background:       var(--background);
+  --color-foreground:       var(--foreground);
+  --color-card:             var(--card);
+  --color-card-foreground:  var(--card-foreground);
+  --color-popover:          var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary:          var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary:        var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted:            var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent:           var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive:      var(--destructive);
+  --color-border:           var(--border);
+  --color-input:            var(--input);
+  --color-ring:             var(--ring);
+  --radius-sm:   calc(var(--radius) * 0.6);
+  --radius-md:   calc(var(--radius) * 0.8);
+  --radius-lg:   var(--radius);
+  --radius-xl:   calc(var(--radius) * 1.4);
+  --radius-2xl:  calc(var(--radius) * 1.8);
+
+  --font-display: var(--font-syne), sans-serif;
+  --font-body:    var(--font-dm-sans), sans-serif;
+  --font-sans:    var(--font-dm-sans), sans-serif;
+  --font-mono:    ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text-primary);
+    font-family: 'DM Sans', sans-serif;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Ambient glow */
+.glow {
+  position: fixed;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 500px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(30,107,255,0.06) 0%, transparent 65%);
+  pointer-events: none;
+  z-index: 0;
 }
+
+/* FREMN Input style */
+.fremn-input {
+  background: rgba(10,10,10,0.6) !important;
+  border: 1px solid rgba(255,255,255,0.07) !important;
+  border-radius: 10px !important;
+  color: var(--text-primary) !important;
+}
+.fremn-input:focus,
+.fremn-input:focus-visible {
+  border-color: rgba(30,107,255,0.4) !important;
+  box-shadow: 0 0 0 3px rgba(30,107,255,0.1) !important;
+  outline: none !important;
+}
+.fremn-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* Table row hover */
+tbody tr:hover {
+  background: rgba(255,255,255,0.02);
+}
+
+/* Switch active state */
+[data-state=checked] {
+  background-color: var(--success) !important;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.2); }
