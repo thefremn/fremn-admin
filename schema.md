@@ -125,7 +125,10 @@ CREATE TABLE IF NOT EXISTS public.requests (
   phone           TEXT        NOT NULL,
   email           TEXT        NOT NULL,
   specialty       TEXT,
-  automation_note TEXT
+  automation_note TEXT,
+  status          TEXT        NOT NULL DEFAULT 'new',
+  CONSTRAINT requests_status_check
+    CHECK (status = ANY (ARRAY['new'::text, 'contacted'::text, 'in_progress'::text, 'resolved'::text, 'closed'::text, 'spam'::text]))
 );
 ```
 
@@ -144,6 +147,79 @@ ALTER TABLE public.requests ENABLE ROW LEVEL SECURITY;
 -- Only the service role (CMS) can read leads. Public can insert (form submissions).
 CREATE POLICY "Public can submit requests"
   ON public.requests FOR INSERT
+  WITH CHECK (TRUE);
+```
+
+### Migration — add `status` column (run once)
+
+```sql
+-- Adds lead pipeline status. Safe to re-run.
+-- Existing rows are backfilled to 'new' by the DEFAULT.
+ALTER TABLE public.requests
+  ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
+
+ALTER TABLE public.requests
+  DROP CONSTRAINT IF EXISTS requests_status_check;
+
+ALTER TABLE public.requests
+  ADD CONSTRAINT requests_status_check
+  CHECK (status = ANY (ARRAY['new'::text, 'contacted'::text, 'in_progress'::text, 'resolved'::text, 'closed'::text, 'spam'::text]));
+```
+
+---
+
+## [NEW] `solvia_requests`
+
+Run this to create the table before using the Solvia Requests section of the CMS.
+
+```sql
+CREATE TABLE IF NOT EXISTS public.solvia_requests (
+  id           UUID        NOT NULL DEFAULT gen_random_uuid() PRIMARY KEY,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  name         TEXT        NOT NULL,
+  email        TEXT        NOT NULL,
+  phone        TEXT        NOT NULL,
+  organization TEXT,
+  message      TEXT        NOT NULL,
+  source       TEXT        NOT NULL DEFAULT 'website',
+  status       TEXT        NOT NULL DEFAULT 'new',
+  CONSTRAINT solvia_requests_status_check
+    CHECK (status = ANY (ARRAY['new'::text, 'contacted'::text, 'in_progress'::text, 'resolved'::text, 'closed'::text, 'spam'::text]))
+);
+
+CREATE INDEX IF NOT EXISTS solvia_requests_status_idx ON public.solvia_requests (status);
+CREATE INDEX IF NOT EXISTS solvia_requests_created_at_idx ON public.solvia_requests (created_at DESC);
+```
+
+### Auto-update `updated_at`
+
+```sql
+-- Mirrors `set_updated_at` (defined under `blog_posts`).
+-- CREATE OR REPLACE keeps this safe to re-run if the function already exists.
+CREATE OR REPLACE FUNCTION public.touch_updated_at()
+RETURNS TRIGGER LANGUAGE plpgsql AS $$
+BEGIN
+  NEW.updated_at = NOW();
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS solvia_requests_touch ON public.solvia_requests;
+
+CREATE TRIGGER solvia_requests_touch
+  BEFORE UPDATE ON public.solvia_requests
+  FOR EACH ROW EXECUTE FUNCTION public.touch_updated_at();
+```
+
+### Row Level Security
+
+```sql
+ALTER TABLE public.solvia_requests ENABLE ROW LEVEL SECURITY;
+
+-- Only the service role (CMS) can read. Public can insert (form submissions).
+CREATE POLICY "Public can submit solvia requests"
+  ON public.solvia_requests FOR INSERT
   WITH CHECK (TRUE);
 ```
 
@@ -195,6 +271,7 @@ CREATE POLICY "Public can read active testimonials"
 | `blog_posts`   | Existing   | Blog Posts        | `published = TRUE`          |
 | `career_roles` | Existing   | Careers           | `active = TRUE`             |
 | `requests`     | Existing   | Pilot Requests    | Insert only (form submits)  |
+| `solvia_requests` | **Create** | Solvia Requests | Insert only (form submits)  |
 | `testimonials` | **Create** | Testimonials      | `active = TRUE`             |
 
 ## Important notes

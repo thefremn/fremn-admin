@@ -28,6 +28,17 @@ export interface CareerRole {
   display_order: number;
 }
 
+export const LEAD_STATUSES = [
+  "new",
+  "contacted",
+  "in_progress",
+  "resolved",
+  "closed",
+  "spam",
+] as const;
+
+export type LeadStatus = (typeof LEAD_STATUSES)[number];
+
 export interface PilotRequest {
   id: number;
   created_at: string;
@@ -37,6 +48,20 @@ export interface PilotRequest {
   email: string;
   specialty: string | null;
   automation_note: string | null;
+  status: LeadStatus;
+}
+
+export interface SolviaRequest {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  name: string;
+  email: string;
+  phone: string;
+  organization: string | null;
+  message: string;
+  source: string;
+  status: LeadStatus;
 }
 
 export interface Testimonial {

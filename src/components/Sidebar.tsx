@@ -7,6 +7,7 @@ import {
   FileText,
   Briefcase,
   Inbox,
+  MessagesSquare,
   Quote,
   LogOut,
 } from "lucide-react";
@@ -18,6 +19,7 @@ const navItems = [
   { href: "/dashboard/blog", label: "Blog Posts", icon: FileText },
   { href: "/dashboard/careers", label: "Careers", icon: Briefcase },
   { href: "/dashboard/leads", label: "Pilot Requests", icon: Inbox },
+  { href: "/dashboard/solvia", label: "Solvia Requests", icon: MessagesSquare },
   { href: "/dashboard/testimonials", label: "Testimonials", icon: Quote },
 ];
 

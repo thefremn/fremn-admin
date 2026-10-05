@@ -14,6 +14,7 @@ const pageTitles: Record<string, string> = {
   "/dashboard/careers": "Careers",
   "/dashboard/careers/new": "New Role",
   "/dashboard/leads": "Pilot Requests",
+  "/dashboard/solvia": "Solvia Requests",
   "/dashboard/testimonials": "Testimonials",
   "/dashboard/testimonials/new": "New Testimonial",
 };
