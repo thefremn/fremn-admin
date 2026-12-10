@@ -1,37 +1,35 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { Loader2 } from "lucide-react";
-import Sidebar from "@/components/Sidebar";
-import TopBar from "@/components/TopBar";
+import { useRouter } from "next/navigation";
+import { CRMShell } from "@/components/CRMShell";
 import { useAuth } from "@/context/AuthContext";
 
-const pageTitles: Record<string, string> = {
-  "/dashboard": "Overview",
-  "/dashboard/blog": "Blog Posts",
-  "/dashboard/blog/new": "New Post",
-  "/dashboard/careers": "Careers",
-  "/dashboard/careers/new": "New Role",
-  "/dashboard/leads": "Pilot Requests",
-  "/dashboard/solvia": "Solvia Requests",
-  "/dashboard/testimonials": "Testimonials",
-  "/dashboard/testimonials/new": "New Testimonial",
-};
+// Single config object for placeholder stats — easy to wire to real data later.
+const STATS_CONFIG = {
+  "form-submissions": { label: "Form submissions", value: 124, note: "3 since yesterday" },
+  "demos-created": { label: "Demos created", value: 18, note: "2 this week" },
+  "solvia-requests": { label: "Solvia requests", value: 42, note: "5 awaiting reply" },
+  "blog-posts": { label: "Blog posts", value: 26, note: "4 scheduled" },
+} as const;
 
-function getTitle(pathname: string): string {
-  if (pageTitles[pathname]) return pageTitles[pathname];
-  if (pathname.startsWith("/dashboard/blog/")) return "Edit Post";
-  if (pathname.startsWith("/dashboard/careers/")) return "Edit Role";
-  if (pathname.startsWith("/dashboard/testimonials/")) return "Edit Testimonial";
-  return "Dashboard";
-}
+const TABS = [
+  { key: "form-submissions", label: "Form submissions", count: 124 },
+  { key: "demos-created", label: "Demos created", count: 18 },
+  { key: "solvia-requests", label: "Solvia requests", count: 42 },
+  { key: "blog-posts", label: "Blog posts", count: 26 },
+] as const;
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { loading, session } = useAuth();
   const router = useRouter();
-  const pathname = usePathname();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [activeTab, setActiveTab] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      const tab = new URL(window.location.href).searchParams.get("tab");
+      if (tab && TABS.some((t) => t.key === tab)) return tab;
+    }
+    return "form-submissions";
+  });
 
   useEffect(() => {
     if (!loading && !session) {
@@ -39,43 +37,29 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     }
   }, [loading, session, router]);
 
-  // Close mobile sidebar on route change
-  useEffect(() => {
-    setSidebarOpen(false);
-  }, [pathname]);
+  const figures = Object.values(STATS_CONFIG);
 
   if (loading || !session) {
     return (
-      <div className="min-h-screen bg-bg flex items-center justify-center">
-        <Loader2 className="animate-spin w-8 h-8 text-blue" />
+      <div className="min-h-screen bg-canvas flex items-center justify-center">
+        <div className="animate-pulse rounded-full w-8 h-8 bg-ink" />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-bg overflow-hidden">
-      {/* Mobile overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 bg-black/50 z-30 md:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
-
-      <div className="flex flex-col flex-1 overflow-hidden md:ml-[220px]">
-        <TopBar
-          title={getTitle(pathname)}
-          onMenuToggle={() => setSidebarOpen((o) => !o)}
-        />
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative">
-          <div className="glow" />
-          <div className="relative z-10">
-            {children}
-          </div>
-        </main>
-      </div>
-    </div>
+    <CRMShell
+      figures={figures}
+      tabs={TABS}
+      activeTab={activeTab}
+      onTabChange={(key) => {
+        setActiveTab(key);
+        const url = new URL(window.location.href);
+        url.searchParams.set("tab", key);
+        window.history.replaceState({}, "", url.toString());
+      }}
+    >
+      {children}
+    </CRMShell>
   );
 }

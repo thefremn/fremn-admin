@@ -1,26 +1,33 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans } from "next/font/google";
+import { Newsreader, Inter, DM_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
-const syne = Syne({
+const newsreader = Newsreader({
   subsets: ["latin"],
-  weight: ["600", "700", "800"],
-  variable: "--font-syne",
+  weight: ["600"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  weight: ["300", "400", "500"],
-  variable: "--font-dm-sans",
+  weight: ["300", "400"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const dmMono = DM_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-dm-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "FREMN CMS",
-  description: "Internal Content Management System for FREMN",
+  title: "FREMN CRM",
+  description: "Internal CRM for FREMN",
 };
 
 export default function RootLayout({
@@ -29,7 +36,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${syne.variable} ${dmSans.variable} h-full`} suppressHydrationWarning>
+    <html lang="en" className={`${newsreader.variable} ${inter.variable} ${dmMono.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full" suppressHydrationWarning>
         <AuthProvider>
           {children}

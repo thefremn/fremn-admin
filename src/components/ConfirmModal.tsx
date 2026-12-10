@@ -31,24 +31,28 @@ export default function ConfirmModal({
 }: ConfirmModalProps) {
   return (
     <AlertDialog open={open} onOpenChange={(v) => !v && onCancel()}>
-      <AlertDialogContent className="bg-[#131720] border border-[rgba(255,255,255,0.08)]">
+      <AlertDialogContent className="bg-canvas border border-hairline">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-primary-text font-display">{title}</AlertDialogTitle>
-          <AlertDialogDescription className="text-muted-text">{message}</AlertDialogDescription>
+          <AlertDialogTitle className="font-newsreader text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft">
+            {title}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="font-inter text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted">
+            {message}
+          </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel
             onClick={onCancel}
-            className="bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.07)] text-muted-text hover:text-primary-text"
+            className="bg-surface-toggle border border-hairline text-ink-inactive hover:text-ink"
           >
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={loading}
-            className="bg-[rgba(248,113,113,0.2)] border border-[rgba(248,113,113,0.3)] text-danger hover:bg-[rgba(248,113,113,0.3)]"
+            className="bg-ink text-on-primary border border-ink hover:bg-surface-track"
           >
-            {loading && <Loader2 className="animate-spin w-4 h-4 mr-2" />}
+            {loading && <Loader2 className="animate-spin w-4 h-4 mr-2" text-on-primary />}
             Confirm
           </AlertDialogAction>
         </AlertDialogFooter>

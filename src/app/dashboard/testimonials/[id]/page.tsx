@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CrmButton } from "@/components/ui/crm-button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -12,8 +13,6 @@ import { Card } from "@/components/ui/card";
 import { supabaseAdmin } from "@/lib/supabase";
 import type { Testimonial } from "@/types";
 import { toast } from "sonner";
-
-const PRESET_COLORS = ["#1E6BFF", "#5BC0EB", "#0F52BA"];
 
 export default function EditTestimonialPage() {
   const router = useRouter();
@@ -27,7 +26,6 @@ export default function EditTestimonialPage() {
     specialty: "",
     quote: "",
     initials: "",
-    color: "#1E6BFF",
     active: true,
   });
 
@@ -51,7 +49,6 @@ export default function EditTestimonialPage() {
           specialty: t.specialty,
           quote: t.quote,
           initials: t.initials,
-          color: t.color,
           active: t.active,
         });
         setFetching(false);
@@ -77,7 +74,6 @@ export default function EditTestimonialPage() {
       specialty: form.specialty,
       quote: form.quote,
       initials: form.initials.slice(0, 2),
-      color: form.color,
       active: form.active,
     }).eq("id", id);
 
@@ -180,32 +176,6 @@ export default function EditTestimonialPage() {
           </div>
         </div>
 
-        <div className="space-y-2">
-          <Label className="text-muted-text text-sm">Color</Label>
-          <div className="flex items-center gap-3">
-            {PRESET_COLORS.map((c) => (
-              <button
-                key={c}
-                type="button"
-                onClick={() => set("color", c)}
-                className={`w-8 h-8 rounded-full transition-all ${
-                  form.color === c
-                    ? "border-2 border-white ring-2 ring-white/30"
-                    : "border-2 border-transparent opacity-60 hover:opacity-100"
-                }`}
-                style={{ backgroundColor: c }}
-              />
-            ))}
-            <Input
-              value={form.color}
-              onChange={(e) => set("color", e.target.value)}
-              placeholder="#1E6BFF"
-              disabled={loading}
-              className="fremn-input w-32 text-sm font-mono"
-            />
-          </div>
-        </div>
-
         <div className="flex items-center gap-3">
           <Switch
             checked={form.active}
@@ -215,15 +185,16 @@ export default function EditTestimonialPage() {
           <Label className="text-muted-text text-sm">Active</Label>
         </div>
 
-        <Button
+        <CrmButton
           type="button"
           onClick={handleSave}
+          variant="pill-dark"
           disabled={loading}
-          className="bg-gradient-to-br from-blue to-blue-dark text-white rounded-xl"
+          className="mt-2"
         >
           {loading && <Loader2 className="animate-spin w-4 h-4 mr-2" />}
           Save Changes
-        </Button>
+        </CrmButton>
       </Card>
     </div>
   );

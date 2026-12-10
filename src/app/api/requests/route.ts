@@ -1,26 +1,44 @@
-import { supabaseAdmin } from "@/lib/supabase";
 import { getApiUser } from "@/lib/api-auth";
-import { LEAD_STATUSES } from "@/types";
+import {
+  listRequests,
+  countRequestsByStatus,
+  updateRequestStatus,
+  deleteRequest,
+} from "@/lib/db/requests";
+import { REQUEST_STATUSES } from "@/lib/db/statuses";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: Request) {
   const user = await getApiUser();
 
   if (!user) {
     return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { data, error } = await supabaseAdmin
-    .from("requests")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const { searchParams } = new URL(request.url);
+  const status = (searchParams.get("status") || undefined) as
+    | (typeof REQUEST_STATUSES)[number]
+    | undefined;
+  const search = searchParams.get("search") || undefined;
+  const page = Number(searchParams.get("page") || "1");
 
-  if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+  try {
+    const result = await listRequests({ status, search, page });
+    const counts = await countRequestsByStatus();
+    return Response.json({
+      requests: result.rows,
+      total: result.total,
+      page: Math.max(1, page),
+      pageSize: 50,
+      counts,
+    });
+  } catch (err) {
+    return Response.json(
+      { error: err instanceof Error ? err.message : "Failed to load requests" },
+      { status: 500 },
+    );
   }
-
-  return Response.json(data ?? []);
 }
 
 export async function PATCH(request: Request) {
@@ -42,20 +60,42 @@ export async function PATCH(request: Request) {
     return Response.json({ error: "Invalid id" }, { status: 400 });
   }
 
-  if (typeof status !== "string" || !LEAD_STATUSES.includes(status as (typeof LEAD_STATUSES)[number])) {
+  if (typeof status !== "string" || !REQUEST_STATUSES.includes(status as (typeof REQUEST_STATUSES)[number])) {
     return Response.json({ error: "Invalid status" }, { status: 400 });
   }
 
-  const { data, error } = await supabaseAdmin
-    .from("requests")
-    .update({ status })
-    .eq("id", id)
-    .select()
-    .single();
+  try {
+    const req = await updateRequestStatus(id, status);
+    return Response.json(req);
+  } catch (err) {
+    return Response.json(
+      { error: err instanceof Error ? err.message : "Failed to update status" },
+      { status: 500 },
+    );
+  }
+}
 
-  if (error) {
-    return Response.json({ error: error.message }, { status: 500 });
+export async function DELETE(request: Request) {
+  const user = await getApiUser();
+
+  if (!user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  return Response.json(data);
+  const { searchParams } = new URL(request.url);
+  const id = Number(searchParams.get("id"));
+
+  if (!Number.isInteger(id)) {
+    return Response.json({ error: "Invalid id" }, { status: 400 });
+  }
+
+  try {
+    await deleteRequest(id);
+    return Response.json({ ok: true });
+  } catch (err) {
+    return Response.json(
+      { error: err instanceof Error ? err.message : "Failed to delete request" },
+      { status: 500 },
+    );
+  }
 }

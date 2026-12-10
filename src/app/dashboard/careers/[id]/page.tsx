@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { ArrowLeft, Loader2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { CrmButton } from "@/components/ui/crm-button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -160,7 +161,7 @@ export default function EditCareerPage() {
               <SelectTrigger className="fremn-input">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-[#131720] border-[rgba(255,255,255,0.08)]">
+              <SelectContent className="bg-canvas border border-hairline">
                 <SelectItem value="Full-time">Full-time</SelectItem>
                 <SelectItem value="Part-time">Part-time</SelectItem>
                 <SelectItem value="Contract">Contract</SelectItem>
@@ -229,15 +230,16 @@ export default function EditCareerPage() {
           </div>
         </div>
 
-        <Button
+        <CrmButton
           type="button"
           onClick={handleSave}
+          variant="pill-dark"
           disabled={loading}
-          className="bg-gradient-to-br from-blue to-blue-dark text-white rounded-xl"
+          className="mt-2"
         >
           {loading && <Loader2 className="animate-spin w-4 h-4 mr-2" />}
           Save Changes
-        </Button>
+        </CrmButton>
       </Card>
     </div>
   );
