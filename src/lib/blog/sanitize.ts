@@ -1,12 +1,4 @@
-import DOMPurify from "isomorphic-dompurify";
-
-type DompurifyInstance = {
-  sanitize: (html: string, config?: Record<string, unknown>) => string;
-  addHook: (hookName: string, cb: (element: Element) => void) => void;
-};
-
-const purify = ((DOMPurify as { default?: DompurifyInstance }).default ??
-  DOMPurify) as DompurifyInstance;
+import sanitizeHtml from "sanitize-html";
 
 /* ------------------------------------------------------------------ */
 /*  Fremn blog HTML sanitiser                                         */
@@ -14,31 +6,11 @@ const purify = ((DOMPurify as { default?: DompurifyInstance }).default ??
 /*  Only a tight, safe subset of HTML may live in body_html. Run      */
 /*  sanitize() on every write (create/update) and on every render.    */
 /*  Never inject unsanitized body_html anywhere in the app.           */
+/*                                                                    */
+/*  Uses sanitize-html (pure JS) rather than isomorphic-dompurify:    */
+/*  the latter loads jsdom on the server, which crashed the blog API  */
+/*  routes on Vercel and made them return an HTML error page.         */
 /* ------------------------------------------------------------------ */
-
-// Hook registration is global state in DOMPurify; run it once.
-let hooksInstalled = false;
-
-function installHooks() {
-  if (hooksInstalled) return;
-  hooksInstalled = true;
-
-  // Force target="_blank" + rel="noopener noreferrer" on external http(s) links.
-  try {
-    purify.addHook("uponSanitizeElement", (element: Element) => {
-      if (element.tagName !== "A") return;
-      const href = element.getAttribute("href");
-      if (href && /^https?:\/\//i.test(href)) {
-        element.setAttribute("target", "_blank");
-        element.setAttribute("rel", "noopener noreferrer");
-      }
-    });
-  } catch {
-    // Non-DOM fallback: links are still sanitised, just without forced target/rel.
-  }
-}
-
-installHooks();
 
 const ALLOWED_TAGS = [
   "h2",
@@ -64,23 +36,49 @@ const ALLOWED_TAGS = [
   "figcaption",
 ];
 
-const ALLOWED_ATTR: Record<string, string[]> = {
-  a: ["href", "title"],
-  img: ["src", "alt", "width", "height"],
-  pre: ["class"],
-  code: ["class"],
-};
-
 // Only http, https and mailto are allowed in href / src. Relative and
 // javascript: / data: / vbscript: URLs are stripped.
-const ALLOWED_URI_REGEXP = /^(https?:|mailto:)/i;
+const ALLOWED_URI = /^(https?:|mailto:)/i;
+const EXTERNAL_URI = /^https?:\/\//i;
+
+function keepUri(attribs: Record<string, string>, name: "href" | "src") {
+  const value = attribs[name]?.trim();
+  if (value && ALLOWED_URI.test(value)) attribs[name] = value;
+  else delete attribs[name];
+}
+
+const OPTIONS: sanitizeHtml.IOptions = {
+  allowedTags: ALLOWED_TAGS,
+  allowedAttributes: {
+    a: ["href", "title", "target", "rel"],
+    img: ["src", "alt", "width", "height"],
+    pre: ["class"],
+    code: ["class"],
+  },
+  allowedSchemes: ["http", "https", "mailto"],
+  allowedSchemesByTag: { img: ["http", "https"] },
+  allowProtocolRelative: false,
+  transformTags: {
+    a: (tagName, attribs) => {
+      const next = { ...attribs };
+      delete next.target;
+      delete next.rel;
+      keepUri(next, "href");
+      // Force target="_blank" + rel="noopener noreferrer" on external http(s) links.
+      if (next.href && EXTERNAL_URI.test(next.href)) {
+        next.target = "_blank";
+        next.rel = "noopener noreferrer";
+      }
+      return { tagName, attribs: next };
+    },
+    img: (tagName, attribs) => {
+      const next = { ...attribs };
+      keepUri(next, "src");
+      return { tagName, attribs: next };
+    },
+  },
+};
 
 export function sanitize(html: string): string {
-  return purify.sanitize(html ?? "", {
-    ALLOWED_TAGS,
-    ALLOWED_ATTR,
-    ALLOWED_URI_REGEXP,
-    FORCE_BODY: false,
-    FORCE_HTML: false,
-  });
+  return sanitizeHtml(html ?? "", OPTIONS);
 }
