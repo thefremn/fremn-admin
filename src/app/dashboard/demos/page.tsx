@@ -25,7 +25,6 @@ const STATUS_LABELS: Record<DemoStatus, string> = {
   lost: "Lost",
 };
 
-const ONE_WEEK_AGO = Date.now() - 7 * 24 * 60 * 60 * 1000;
 
 const TABS: { key: string; label: string }[] = [
   { key: "all", label: "All" },
@@ -279,31 +278,6 @@ export default function DemosPage() {
         : "No demos yet. Demo requests from the website appear here."
       : "";
 
-  const figures = {
-    "total-demos": {
-      label: "Total demos",
-      value: total,
-      note: "All demo requests",
-    },
-    "new-this-week": {
-      label: "New this week",
-      value: demos.filter(
-        (d) => new Date(d.created_at).getTime() >= ONE_WEEK_AGO,
-      ).length,
-      note: "Received in the last 7 days",
-    },
-    "demo-scheduled": {
-      label: "Demo scheduled",
-      value: demos.filter((d) => d.status === "demo_scheduled").length,
-      note: "Awaiting a booked slot",
-    },
-    converted: {
-      label: "Converted",
-      value: demos.filter((d) => d.status === "converted").length,
-      note: "Turned into customers",
-    },
-  } as const;
-
   const tabs = TABS.map((t) => ({
     key: t.key,
     label: t.label,
@@ -313,7 +287,6 @@ export default function DemosPage() {
   return (
     <div className="bg-canvas min-h-screen">
       <CRMShell
-        figures={Object.values(figures)}
         tabs={tabs}
         activeKey={activeTab}
         onTabChange={(key) => {
@@ -354,7 +327,7 @@ export default function DemosPage() {
               onStatusChange={handleStatusChange}
               updatingId={updatingId}
             />
-            <div className="mt-4 flex items-center gap-3 text-[13px] font-dm-mono text-ink-inactive">
+            <div className="mt-4 flex items-center gap-3 text-[13px] font-sans tabular-nums text-ink-inactive">
               <span>Page {page}</span>
               <button
                 type="button"

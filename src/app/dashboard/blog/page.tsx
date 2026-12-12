@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, Pencil } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CrmButton } from "@/components/ui/crm-button";
+import { StatusTag } from "@/components/ui/status-tag";
+import { RowEditButton } from "@/components/RowEditButton";
 import { DataTable } from "@/components/DataTable";
 import { EmptyState } from "@/components/ui/empty-state";
 import { BulkBar } from "@/components/BulkBar";
@@ -106,10 +107,15 @@ export default function BlogPage() {
         e.preventDefault();
         router.push("/dashboard/blog/new");
       }
+      // E edits the post open in the detail section.
+      if ((e.key === "e" || e.key === "E") && selectedRowId !== null) {
+        e.preventDefault();
+        router.push(`/dashboard/blog/${selectedRowId}`);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [router]);
+  }, [router, selectedRowId]);
 
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -245,16 +251,7 @@ export default function BlogPage() {
       isStatus: true,
       width: "130px",
       render: (row: BlogPostRow) => (
-        <span
-          className={cn(
-            "rounded-full px-3 py-[2px] h-[22px] font-inter text-[13px] font-[400] leading-[18px] tracking-normal whitespace-nowrap",
-            row.published
-              ? "bg-accent text-accent-foreground"
-              : "bg-surface-toggle text-ink-inactive",
-          )}
-        >
-          {row.published ? "Published" : "Draft"}
-        </span>
+        <StatusTag status={row.published ? "published" : "draft"} />
       ),
     },
     {
@@ -263,10 +260,16 @@ export default function BlogPage() {
       isMeta: true,
       width: "150px",
       render: (row: BlogPostRow) => (
-        <span className="font-dm-mono text-[13px] leading-[18px] tracking-normal text-ink group-hover:text-accent accent-link">
+        <span className="font-sans tabular-nums text-[13px] leading-[18px] tracking-normal text-ink group-hover:text-accent accent-link">
           {relativeTime(row.updated_at)}
         </span>
       ),
+    },
+    {
+      key: "actions",
+      label: "",
+      width: "100px",
+      render: (row: BlogPostRow) => <RowEditButton href={`/dashboard/blog/${row.id}`} />,
     },
   ];
 
@@ -277,12 +280,6 @@ export default function BlogPage() {
 
   return (
     <CRMShell
-      figures={[
-        { label: "Total posts", value: stats.total, note: "all posts" },
-        { label: "Published", value: stats.published, note: "live on site" },
-        { label: "Drafts", value: stats.draft, note: "not yet published" },
-        { label: "Last 30 days", value: stats.last30, note: "published recently" },
-      ]}
       tabs={[
         { key: "all", label: "All", count: counts.all },
         { key: "published", label: "Published", count: counts.published },
@@ -306,7 +303,7 @@ export default function BlogPage() {
               ref={searchInputRef}
               type="text"
               placeholder="Search title, slug, tag"
-              className="w-full max-w-[320px] border-b border-ink pb-1 pl-0 pr-0 text-ink focus:ring-0 focus:border-ink placeholder-ink-subtle font-inter text-[15px] leading-[22px] tracking-[-0.15px]"
+              className="ink-underline w-full max-w-[320px] font-sans text-[15px] leading-[22px] tracking-[-0.15px]"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value);
@@ -316,12 +313,12 @@ export default function BlogPage() {
         </div>
 
         {error && (
-          <div role="alert" className="rounded-none border border-hairline bg-canvas p-3 flex items-center gap-3 text-sm font-inter text-ink mb-4">
+          <div role="alert" className="rounded-none border border-hairline bg-canvas p-3 flex items-center gap-3 text-sm font-sans text-ink mb-4">
             <p className="flex-1">{error}</p>
             <button
               type="button"
               onClick={load}
-              className="text-ink-inactive underline underline-offset-4 hover:text-ink transition-colors font-inter text-[13px] leading-[18px]"
+              className="text-ink-inactive underline underline-offset-4 hover:text-ink transition-colors font-sans text-[13px] leading-[18px]"
             >
               Retry
             </button>
@@ -346,15 +343,13 @@ export default function BlogPage() {
               onSelectAll={handleSelectAll}
               onRowClick={handleRowClick}
               selectedRowId={selectedRowId}
-              searchQuery={searchQuery}
-              onSearchChange={() => {}}
               emptyState={
                 <EmptyState>
                   <p>{emptyStateText}</p>
                 </EmptyState>
               }
             />
-            <div className="mt-4 flex items-center gap-3 text-[13px] font-dm-mono text-ink-inactive">
+            <div className="mt-4 flex items-center gap-3 text-[13px] font-sans tabular-nums text-ink-inactive">
               <span>Page 1</span>
               <span className="mx-2">of {Math.ceil(stats.total / 50)}</span>
             </div>
@@ -374,48 +369,59 @@ export default function BlogPage() {
         {row && (
           <div className="max-w-3xl w-full space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-newsreader text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft">
+              <h2 className="font-sans text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft">
                 {row.title}
               </h2>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  window.open(`/preview/${row.slug}`, "_blank");
-                }}
-                className="gap-2 px-3"
-              >
-                Preview
-              </Button>
+              <div className="flex shrink-0 items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    window.open(`/preview/${row.slug}`, "_blank");
+                  }}
+                  className="gap-2 px-3"
+                >
+                  Preview
+                </Button>
+                <CrmButton
+                  variant="pill-dark"
+                  onClick={() => router.push(`/dashboard/blog/${row.id}`)}
+                  className="gap-2 px-4 h-9"
+                  title="Edit post (E)"
+                >
+                  <Pencil size={14} className="shrink-0" />
+                  Edit
+                </CrmButton>
+              </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-inter text-ink-muted">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm font-sans text-ink-muted">
               <div>
-                <p className="text-xs font-dm-mono uppercase tracking-wider">Status</p>
-                <p>{row.published ? "Published" : "Draft"}</p>
+                <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Status</p>
+                <p><StatusTag status={row.published ? "published" : "draft"} /></p>
               </div>
               <div>
-                <p className="text-xs font-dm-mono uppercase tracking-wider">Tag</p>
+                <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Tag</p>
                 <p>{row.tag ?? "—"}</p>
               </div>
               <div>
-                <p className="text-xs font-dm-mono uppercase tracking-wider">Author</p>
+                <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Author</p>
                 <p>{row.author_name}</p>
               </div>
               <div>
-                <p className="text-xs font-dm-mono uppercase tracking-wider">Read time</p>
+                <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Read time</p>
                 <p>{row.read_time_minutes ?? "—"} min</p>
               </div>
               <div>
-                <p className="text-xs font-dm-mono uppercase tracking-wider">Updated</p>
+                <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Updated</p>
                 <p>{new Date(row.updated_at).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</p>
               </div>
               <div>
-                <p className="text-xs font-dm-mono uppercase tracking-wider">Slug</p>
-                <p className="font-dm-mono text-xs">{row.slug}</p>
+                <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Slug</p>
+                <p className="font-sans tabular-nums text-xs">{row.slug}</p>
               </div>
             </div>
             <div className="border-t border-hairline pt-4">
-              <p className="text-xs font-dm-mono uppercase tracking-wider">Excerpt</p>
+              <p className="text-xs font-sans tabular-nums uppercase tracking-wider">Excerpt</p>
               <p className="text-ink">{row.excerpt}</p>
             </div>
             <div className="flex items-end gap-3">

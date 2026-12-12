@@ -286,8 +286,8 @@ At the top, a near-black band shows the day in four numbers. Below it, a sticky 
 - Black summary band with serif figures, then a white workspace
 - Segmented switcher with a black active capsule and count badges
 - Hairline tables; no boxed cards, no shadows on rows
-- Newsreader for headings and figures, Inter for copy and labels, DM Mono for timestamps and IDs
-- Strictly monochrome: status is shown by fill and weight, never by colour
+- One typeface: Inter for headings, figures, copy and labels (tabular figures for timestamps and IDs); DM Mono only inside code editors
+- Monochrome surfaces; colour is reserved for the brand-blue accent and for status tones (always paired with a label)
 - Sticky bottom bar for bulk actions with a soft upward shadow
 
 ## Colors
@@ -316,11 +316,27 @@ At the top, a near-black band shows the day in four numbers. Below it, a sticky 
 - **Ink Eyebrow** (`{colors.ink-eyebrow}`): column headers and mono labels
 
 ### Semantic
-No success, warning or error colours. A new item is shown with a strong tag, a handled item with a neutral tag, and a failed sync with a dashed hairline plus the word "Failed". State is always readable without colour.
+Status uses a fixed set of tones (`src/lib/status-tone.ts`, tokens `--tone-*` in `globals.css`). Each is a 50 tint with 700 text, a 1px ring and a dot, so text meets WCAG AA. Every tag and status dropdown shows its label, so state is still readable without colour.
+
+| Tone | Meaning | Statuses |
+|---|---|---|
+| Blue | Fresh, needs a first look | new |
+| Amber | Waiting on someone | contacted |
+| Violet | Actively being worked | in_progress, demo_scheduled |
+| Teal | Done, follow-up pending | demo_done |
+| Green | Successful or live | resolved, converted, published |
+| Grey | Closed or not live | closed, draft |
+| Red | Dead end | spam, lost |
+
+Use `<StatusTag status=… />` for read-only status and `<StatusSelect … />` for inline status dropdowns. Add new statuses to the map instead of styling them ad hoc.
+
+**Accent placements** (Fremn blue `#2563eb`): primary actions (`CrmButton` `pill-dark`), the active tab's count badge, a 2px rule under the stats band, the leading bar on the open table row, focus rings, and the search underline while focused.
 
 ## Typography
 
 ### Font Family
+
+> **Current:** the whole app uses Inter (variable) via `font-sans`; DM Mono (`font-code`) is limited to code editing. The Newsreader / DM Mono split described below is superseded.
 Newsreader sets headings and summary figures at 600 with tight tracking. Inter sets all copy, table cells, tabs and buttons at 350. DM Mono is used only for uppercase column headers, timestamps and record IDs. Keyboard chips use the system UI face.
 
 ### Hierarchy
@@ -484,7 +500,7 @@ There is none. Depth comes from the black band against white and from the detail
 - Keep one primary action per screen, and place bulk actions in the bottom bar.
 
 ### Don't
-- Don't introduce a brand hue. The only accent is the Fremn brand blue, used for focus, links, primary save actions and the Published state. Nothing else is colored.
+- Don't introduce new hues. Colour comes only from the Fremn blue accent (in its listed placements) and the status tones.
 - Don't use gradients, glows, glass panels, blurred blobs or animated backgrounds.
 - Don't use emoji, sparkle icons, robot or "AI" badges, or chat-bubble illustrations as decoration.
 - Don't box table rows or stack shadowed cards. Only the detail panel and popovers have edges.

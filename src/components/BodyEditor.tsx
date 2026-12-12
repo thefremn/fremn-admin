@@ -2,8 +2,8 @@
 
 /* eslint-disable react-hooks/set-state-in-effect */
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Copy } from "lucide-react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Copy, Maximize2, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { sanitize } from "@/lib/blog/sanitize";
 import { calculateReadTime } from "@/lib/blog/validate";
@@ -51,27 +51,58 @@ const TOOLBAR: Array<{
   prompt?: boolean; // prompt for attribute
   promptLabel?: string;
   httpsOnly?: boolean;
+  group: number; // buttons are separated into groups in the toolbar
 }> = [
-  { label: "H2", tag: "h2", wrap: true },
-  { label: "H3", tag: "h3", wrap: true },
-  { label: "P", tag: "p", wrap: true },
-  { label: "B", tag: "strong", wrap: true },
-  { label: "I", tag: "em", wrap: true },
-  { label: "U", tag: "u", wrap: true },
-  { label: "Link", tag: "a", wrap: true, prompt: true, promptLabel: "Link URL (http, https or mailto)" },
-  { label: "UL", tag: "ul", wrap: true },
-  { label: "OL", tag: "ol", wrap: true },
-  { label: "Quote", tag: "blockquote", wrap: true },
-  { label: "Code", tag: "code", wrap: true },
-  { label: "Block", tag: "pre", wrap: true },
-  { label: "Img", tag: "img", wrap: false, prompt: true, promptLabel: "Image URL (https only)", httpsOnly: true },
-  { label: "Divider", tag: "hr", wrap: false },
-  { label: "Break", tag: "br", wrap: false },
+  { label: "H2", tag: "h2", wrap: true, group: 0 },
+  { label: "H3", tag: "h3", wrap: true, group: 0 },
+  { label: "P", tag: "p", wrap: true, group: 0 },
+  { label: "B", tag: "strong", wrap: true, group: 1 },
+  { label: "I", tag: "em", wrap: true, group: 1 },
+  { label: "U", tag: "u", wrap: true, group: 1 },
+  { label: "Link", tag: "a", wrap: true, prompt: true, promptLabel: "Link URL (http, https or mailto)", group: 1 },
+  { label: "UL", tag: "ul", wrap: true, group: 2 },
+  { label: "OL", tag: "ol", wrap: true, group: 2 },
+  { label: "Quote", tag: "blockquote", wrap: true, group: 3 },
+  { label: "Code", tag: "code", wrap: true, group: 3 },
+  { label: "Block", tag: "pre", wrap: true, group: 3 },
+  { label: "Img", tag: "img", wrap: false, prompt: true, promptLabel: "Image URL (https only)", httpsOnly: true, group: 4 },
+  { label: "Divider", tag: "hr", wrap: false, group: 4 },
+  { label: "Break", tag: "br", wrap: false, group: 4 },
 ];
 
 export function BodyEditor({ value, onChange, title, disabled = false }: BodyEditorProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [tab, setTab] = useState<"write" | "preview">("write");
+  // Full-screen editing; Esc or the Collapse button exits.
+  const [expanded, setExpanded] = useState(false);
+
+  // Inline, the textarea grows with its content (min 320px) so the whole
+  // post is visible without an inner scrollbar. Full-screen, it fills the view.
+  useLayoutEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    if (expanded) {
+      el.style.height = "";
+      return;
+    }
+    el.style.height = "auto";
+    el.style.height = `${Math.max(320, el.scrollHeight + 2)}px`;
+  }, [value, expanded, tab]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setExpanded(false);
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    textareaRef.current?.focus();
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
   const [validity, setValidity] = useState<{ ok: boolean; message: string; line: number } | null>(null);
 
   /* -------------------------------------------------------------- */
@@ -261,7 +292,15 @@ export function BodyEditor({ value, onChange, title, disabled = false }: BodyEdi
   }, [sanitized]);
 
   return (
-    <div className="w-full flex flex-col gap-4">
+    <div
+      className={cn(
+        "flex flex-col gap-4",
+        expanded ? "fixed inset-0 z-[60] bg-canvas px-6 py-5 lg:px-12" : "w-full",
+      )}
+      role={expanded ? "dialog" : undefined}
+      aria-modal={expanded || undefined}
+      aria-label={expanded ? "Body editor, full screen" : undefined}
+    >
       <div className="flex items-center gap-2 border-b border-hairline pb-2">
         <button
           type="button"
@@ -269,7 +308,7 @@ export function BodyEditor({ value, onChange, title, disabled = false }: BodyEdi
           aria-selected={tab === "write"}
           onClick={() => setTab("write")}
           className={cn(
-            "text-xs font-dm-mono uppercase tracking-wider px-3 py-1.5 rounded-md transition-colors",
+            "text-xs font-sans tabular-nums uppercase tracking-wider px-3 py-1.5 rounded-md transition-colors",
             tab === "write"
               ? "bg-surface-track text-ink"
               : "text-ink-inactive hover:bg-surface-toggle",
@@ -283,7 +322,7 @@ export function BodyEditor({ value, onChange, title, disabled = false }: BodyEdi
           aria-selected={tab === "preview"}
           onClick={() => setTab("preview")}
           className={cn(
-            "text-xs font-dm-mono uppercase tracking-wider px-3 py-1.5 rounded-md transition-colors",
+            "text-xs font-sans tabular-nums uppercase tracking-wider px-3 py-1.5 rounded-md transition-colors",
             tab === "preview"
               ? "bg-surface-track text-ink"
               : "text-ink-inactive hover:bg-surface-toggle",
@@ -291,27 +330,45 @@ export function BodyEditor({ value, onChange, title, disabled = false }: BodyEdi
         >
           Preview
         </button>
+        {expanded && title && (
+          <span className="ml-3 hidden truncate text-[14px] text-ink-muted md:inline">{title}</span>
+        )}
+        <button
+          type="button"
+          onClick={() => setExpanded((x) => !x)}
+          title={expanded ? "Collapse (Esc)" : "Expand to full screen"}
+          aria-pressed={expanded}
+          className="ml-auto inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs uppercase tracking-wider text-ink-inactive hover:bg-surface-toggle hover:text-ink transition-colors focus-ring-accent"
+        >
+          {expanded ? <Minimize2 size={14} className="shrink-0" /> : <Maximize2 size={14} className="shrink-0" />}
+          {expanded ? "Collapse" : "Expand"}
+        </button>
       </div>
 
       {tab === "write" ? (
-        <>
-          <div className="flex flex-wrap items-center gap-2 mb-2">
-            {TOOLBAR.map((item) => (
-              <button
-                key={item.tag}
-                type="button"
-                title={item.label}
-                disabled={disabled}
-                onClick={() => handleToolbar(item)}
-                className="flex items-center justify-center w-8 h-8 rounded-md border border-hairline bg-canvas text-ink text-[11px] font-inter font-[350] hover:bg-surface-toggle transition-colors disabled:opacity-50 disabled:pointer-events-none"
-              >
-                {item.label}
-              </button>
+        <div className={cn("flex flex-col", expanded && "min-h-0 flex-1")}>
+          <div role="toolbar" aria-label="Insert HTML" className="flex flex-wrap items-center gap-1.5 mb-2">
+            {TOOLBAR.map((item, i) => (
+              <Fragment key={item.tag}>
+                {i > 0 && TOOLBAR[i - 1].group !== item.group && (
+                  <span aria-hidden className="mx-1 h-5 w-px bg-hairline" />
+                )}
+                <button
+                  type="button"
+                  title={`${item.label}: <${item.tag}>`}
+                  aria-label={`Insert ${item.label} (<${item.tag}>)`}
+                  disabled={disabled}
+                  onClick={() => handleToolbar(item)}
+                  className="inline-flex h-9 min-w-9 items-center justify-center rounded-md border border-field-border bg-field px-3 text-[13px] font-[500] leading-none text-ink hover:border-field-border-hover hover:bg-surface-toggle transition-colors focus-ring-accent disabled:opacity-50 disabled:pointer-events-none"
+                >
+                  {item.label}
+                </button>
+              </Fragment>
             ))}
           </div>
 
           {validity && !validity.ok && (
-            <div className="w-full border-b border-hairline/50 border-l-2 border-red-600 bg-red-600/5 px-3 py-1.5 mb-2 text-[12px] font-dm-mono text-red-600">
+            <div className="w-full border-b border-hairline/50 border-l-2 border-red-600 bg-red-600/5 px-3 py-1.5 mb-2 text-[12px] font-sans tabular-nums text-red-600 dark:text-red-400 dark:border-red-400">
               {validity.message} (line {validity.line})
             </div>
           )}
@@ -322,20 +379,28 @@ export function BodyEditor({ value, onChange, title, disabled = false }: BodyEdi
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={handleTextareaKeyDown}
             disabled={disabled}
-            className="w-full min-h-[320px] font-dm-mono text-sm leading-relaxed text-ink bg-transparent border-0 focus:ring-0 outline-none resize-y"
+            className={cn(
+              "field w-full rounded-lg px-4 py-3 font-code text-sm leading-relaxed",
+              expanded ? "min-h-0 flex-1 resize-none" : "min-h-[320px] resize-y overflow-y-auto",
+            )}
             spellCheck={false}
           />
-        </>
+        </div>
       ) : (
-        <div className="w-full border border-hairline rounded-none bg-canvas min-h-[320px] flex flex-col">
+        <div
+          className={cn(
+            "w-full border border-field-border rounded-lg overflow-hidden bg-canvas flex flex-col",
+            expanded ? "min-h-0 flex-1" : "min-h-[320px]",
+          )}
+        >
           <div className="border-b border-hairline px-3 py-2 flex items-center justify-between">
-            <h3 className="font-newsreader text-[19px] font-[600] leading-[24px] tracking-[-0.5px] text-ink-soft">{title || "Preview"}</h3>
-            <span className="font-dm-mono text-[11px] font-[400] leading-[16px] tracking-[1.2px] text-ink-inactive uppercase tracking-wider">
+            <h3 className="font-sans text-[19px] font-[600] leading-[24px] tracking-[-0.5px] text-ink-soft">{title || "Preview"}</h3>
+            <span className="font-sans tabular-nums text-[11px] font-[400] leading-[16px] tracking-[1.2px] text-ink-inactive uppercase tracking-wider">
               {readTime} min read
             </span>
           </div>
           <div
-            className="overflow-y-auto h-full p-6"
+            className="blog-prose min-h-0 flex-1 overflow-y-auto p-6"
             dangerouslySetInnerHTML={{ __html: sanitized }}
           />
         </div>
@@ -346,7 +411,7 @@ export function BodyEditor({ value, onChange, title, disabled = false }: BodyEdi
           type="button"
           onClick={copyHtml}
           disabled={disabled || !sanitized.trim()}
-          className="flex items-center gap-1.5 rounded-md border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-dm-mono text-ink hover:bg-surface-toggle transition-colors disabled:opacity-50"
+          className="flex items-center gap-1.5 rounded-md border border-hairline bg-canvas px-3 py-1.5 text-[12px] font-sans tabular-nums text-ink hover:bg-surface-toggle transition-colors disabled:opacity-50"
         >
           <Copy size={14} /> Copy as HTML
         </button>

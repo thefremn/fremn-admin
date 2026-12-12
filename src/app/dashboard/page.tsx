@@ -1,21 +1,30 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { DetailPanel } from "@/components/DetailPanel";
 import { BulkBar } from "@/components/BulkBar";
 import { DataTable } from "@/components/DataTable";
 import { StatusTag } from "@/components/ui/status-tag";
 import { EmptyState } from "@/components/ui/empty-state";
 import { DeleteDialog } from "@/components/demos/DeleteDialog";
-import { REQUEST_STATUSES, type RequestStatus, DEMO_STATUSES, type DemoStatus } from "@/lib/db/statuses";
-import { supabaseAdmin } from "@/lib/supabase";
+import {
+  REQUEST_STATUSES,
+  REQUEST_STATUS_LABELS,
+  type RequestStatus,
+  DEMO_STATUSES,
+  DEMO_STATUS_LABELS,
+  type DemoStatus,
+} from "@/lib/db/statuses";
+import { StatusSelect } from "@/components/ui/status-select";
 import type { Request, DemoLead } from "@/lib/db/types";
 import type { SolviaRequest, BlogPost } from "@/types";
 import { toast } from "sonner";
 import { setStatus, removeRecord } from "@/app/actions/crm";
+import { parseDashboardTab } from "@/lib/dashboard-tabs";
+import { Overview } from "@/components/overview/Overview";
+import { RowEditButton } from "@/components/RowEditButton";
 
-type WorkArea = "form-submissions" | "demos-created" | "solvia-requests" | "blog-posts";
 
 // ========================================================================
 // Column configs
@@ -56,7 +65,7 @@ const SOLVIA_REQUESTS_COLUMNS = [
       }),
   },
   { key: "status", label: "STATUS", isStatus: true, width: "140px", render: (row: SolviaRequest) =>
-    row.status === "new" ? <StatusTag variant="strong">New</StatusTag> : <StatusTag variant="neutral">{row.status.replace("_", " ")}</StatusTag> },
+    <StatusTag status={row.status} /> },
 ] as const;
 
 const BLOG_POSTS_COLUMNS = [
@@ -75,7 +84,7 @@ const BLOG_POSTS_COLUMNS = [
       : "—",
   },
   { key: "status", label: "STATUS", isStatus: true, width: "140px", render: (row: BlogPost) =>
-    row.published ? <StatusTag variant="strong">Published</StatusTag> : <StatusTag variant="neutral">Draft</StatusTag> },
+    <StatusTag status={row.published ? "published" : "draft"} /> },
 ] as const;
 
 // ========================================================================
@@ -243,28 +252,14 @@ function FormSubmissionsArea() {
       label: "STATUS",
       isStatus: true,
       width: "140px",
-      render: (row: Request) => {
-        const isNew = row.status === "new";
-        return (
-          <select
-            value={row.status}
-            onChange={(e) => {
-              e.stopPropagation();
-              handleStatusChange(row.id, e.target.value as RequestStatus);
-            }}
-            onClick={(e) => e.stopPropagation()}
-            className={`border-none bg-transparent px-1 py-0.5 whitespace-nowrap rounded-full text-[13px] leading-[18px] font-inter focus-visible:ring-0 focus-visible:border-transparent w-[150px] ${
-              isNew ? "bg-primary text-on-primary" : "bg-surface-toggle text-ink-inactive"
-            }`}
-          >
-            {REQUEST_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s.replace("_", " ")}
-              </option>
-            ))}
-          </select>
-        );
-      },
+      render: (row: Request) => (
+        <StatusSelect
+          value={row.status}
+          options={REQUEST_STATUSES}
+          labels={REQUEST_STATUS_LABELS}
+          onChange={(status) => handleStatusChange(row.id, status)}
+        />
+      ),
     },
   ];
 
@@ -274,7 +269,7 @@ function FormSubmissionsArea() {
         <input
           type="text"
           placeholder="Search clinic, contact, email or phone"
-          className="ink-underline w-full max-w-[320px] font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink placeholder-ink-subtle focus:ring-0 focus:border-ink"
+          className="ink-underline w-full max-w-[320px] font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink placeholder-ink-subtle focus:ring-0 focus:border-ink"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value);
@@ -288,7 +283,7 @@ function FormSubmissionsArea() {
               setStatusFilter(null);
               setPage(1);
             }}
-            className="text-xs font-inter text-ink-inactive hover:text-ink underline underline-offset-4"
+            className="text-xs font-sans text-ink-inactive hover:text-ink underline underline-offset-4"
           >
             Clear filter
           </button>
@@ -298,13 +293,13 @@ function FormSubmissionsArea() {
       {error && (
         <div
           role="alert"
-          className="border border-hairline bg-canvas p-3 flex items-center gap-3 rounded-none text-sm font-inter text-ink mb-4"
+          className="border border-hairline bg-canvas p-3 flex items-center gap-3 rounded-none text-sm font-sans text-ink mb-4"
         >
           <p className="flex-1">{error}</p>
           <button
             type="button"
             onClick={() => loadRequests()}
-            className="text-ink-xs underline underline-offset-4 hover:text-ink-inactive transition-colors font-inter text-[13px] leading-[18px]"
+            className="text-ink-xs underline underline-offset-4 hover:text-ink-inactive transition-colors font-sans text-[13px] leading-[18px]"
           >
             Retry
           </button>
@@ -329,15 +324,13 @@ function FormSubmissionsArea() {
             onSelectAll={handleSelectAll}
             onRowClick={handleRowClick}
             selectedRowId={selectedRowId}
-            searchQuery={searchQuery}
-            onSearchChange={setSearchQuery}
             emptyState={
               <EmptyState>
                 <p>{emptyStateText}</p>
               </EmptyState>
             }
           />
-          <div className="mt-4 flex items-center gap-3 text-[13px] font-dm-mono text-ink-inactive">
+          <div className="mt-4 flex items-center gap-3 text-[13px] font-sans tabular-nums text-ink-inactive">
             <span>Page {page}</span>
             <button
               type="button"
@@ -551,7 +544,7 @@ function DemosCreatedArea() {
         <input
           type="text"
           placeholder="Search clinic, doctor, city or phone"
-          className="ink-underline w-full max-w-[320px] font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink placeholder-ink-subtle focus:ring-0 focus:border-ink"
+          className="ink-underline w-full max-w-[320px] font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink placeholder-ink-subtle focus:ring-0 focus:border-ink"
           value={searchQuery}
           onChange={(e) => {
             setSearchQuery(e.target.value);
@@ -565,7 +558,7 @@ function DemosCreatedArea() {
               setStatusFilter(null);
               setPage(1);
             }}
-            className="text-xs font-inter text-ink-inactive hover:text-ink underline underline-offset-4"
+            className="text-xs font-sans text-ink-inactive hover:text-ink underline underline-offset-4"
           >
             Clear filter
           </button>
@@ -575,13 +568,13 @@ function DemosCreatedArea() {
       {error && (
         <div
           role="alert"
-          className="border border-hairline bg-canvas p-3 flex items-center gap-3 rounded-none text-sm font-inter text-ink mb-4"
+          className="border border-hairline bg-canvas p-3 flex items-center gap-3 rounded-none text-sm font-sans text-ink mb-4"
         >
           <p className="flex-1">{error}</p>
           <button
             type="button"
             onClick={() => loadDemos()}
-            className="text-ink-xs underline underline-offset-4 hover:text-ink-inactive transition-colors font-inter text-[13px] leading-[18px]"
+            className="text-ink-xs underline underline-offset-4 hover:text-ink-inactive transition-colors font-sans text-[13px] leading-[18px]"
           >
             Retry
           </button>
@@ -606,31 +599,14 @@ function DemosCreatedArea() {
                 label: "STATUS",
                 isStatus: true,
                 width: "140px",
-                render: (row: DemoLead) => {
-                  const isNew = row.status === "new";
-                  return (
-                    <select
-                      value={row.status}
-                      onChange={(e) => {
-                        e.stopPropagation();
-                        handleDemosStatusChange(
-                          row.id,
-                          e.target.value as DemoStatus,
-                        );
-                      }}
-                      onClick={(e) => e.stopPropagation()}
-                      className={`border-none bg-transparent px-1 py-0.5 whitespace-nowrap rounded-full text-[13px] leading-[18px] font-inter focus-visible:ring-0 focus-visible:border-transparent w-[150px] ${
-                        isNew ? "bg-primary text-on-primary" : "bg-surface-toggle text-ink-inactive"
-                      }`}
-                    >
-                      {DEMO_STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                          {s.replace("_", " ")}
-                        </option>
-                      ))}
-                    </select>
-                  );
-                },
+                render: (row: DemoLead) => (
+                  <StatusSelect
+                    value={row.status}
+                    options={DEMO_STATUSES}
+                    labels={DEMO_STATUS_LABELS}
+                    onChange={(status) => handleDemosStatusChange(row.id, status)}
+                  />
+                ),
               },
             ] as never[]}
             data={data}
@@ -639,15 +615,13 @@ function DemosCreatedArea() {
             onSelectAll={handleSelectAll}
             onRowClick={handleRowClick}
             selectedRowId={selectedRowId}
-            searchQuery={searchQuery}
-            onSearchChange={() => {}}
             emptyState={
               <EmptyState>
                 <p>{emptyStateText}</p>
               </EmptyState>
             }
           />
-          <div className="mt-4 flex items-center gap-3 text-[13px] font-dm-mono text-ink-inactive">
+          <div className="mt-4 flex items-center gap-3 text-[13px] font-sans tabular-nums text-ink-inactive">
             <span>Page {page}</span>
             <button
               type="button"
@@ -772,6 +746,7 @@ function SolviaRequestsArea() {
         selectedRowId={selectedRowId}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchPlaceholder="Search name, email or source"
         emptyState={
           <EmptyState>
             No Solvia requests yet. New requests appear here as they come in.
@@ -817,19 +792,21 @@ function SolviaRequestsArea() {
 // ========================================================================
 
 function BlogPostsArea() {
+  const router = useRouter();
   const [data, setData] = useState<BlogPost[]>([]);
   const [selectedIds, setSelectedIds] = useState<Set<string | number>>(new Set());
   const [selectedRowId, setSelectedRowId] = useState<string | number | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
-    supabaseAdmin
-      .from("blog_posts")
-      .select("*")
-      .order("created_at", { ascending: false })
-      .then(({ data: rows, error }) => {
-        if (error) { toast.error(error.message); return; }
-        setData((rows ?? []) as BlogPost[]);
+    fetch("/api/blog?pageSize=100", { cache: "no-store" })
+      .then(async (res) => {
+        const body = await res.json();
+        if (!res.ok) throw new Error(body?.error ?? "Failed to load posts");
+        setData((body.rows ?? []) as BlogPost[]);
+      })
+      .catch((err) => {
+        toast.error(err instanceof Error ? err.message : "Failed to load posts");
       });
   }, []);
 
@@ -847,7 +824,15 @@ function BlogPostsArea() {
   return (
     <div className="space-y-6">
       <DataTable
-        columns={BLOG_POSTS_COLUMNS as unknown as never[]}
+        columns={[
+          ...BLOG_POSTS_COLUMNS,
+          {
+            key: "actions",
+            label: "",
+            width: "100px",
+            render: (r: BlogPost) => <RowEditButton href={`/dashboard/blog/${r.id}`} />,
+          },
+        ] as unknown as never[]}
         data={filtered}
         selectedIds={selectedIds}
         onRowSelect={(id, checked) => {
@@ -864,6 +849,7 @@ function BlogPostsArea() {
         selectedRowId={selectedRowId}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        searchPlaceholder="Search title or author"
         emptyState={
           <EmptyState>
             No blog posts scheduled. New posts appear here as they are created.
@@ -884,7 +870,9 @@ function BlogPostsArea() {
           ]}
           activities={[]}
           onDismiss={() => setSelectedRowId(null)}
-          onOpenRecord={() => toast.success("Opening record")}
+          openLabel="Edit post"
+          primaryAction
+          onOpenRecord={() => router.push(`/dashboard/blog/${row.id}`)}
         />
       )}
       {selectedIds.size > 0 && (
@@ -909,13 +897,11 @@ function BlogPostsArea() {
 export default function CRMPage() {
   const searchParams = useSearchParams();
 
-  const tabParam = (searchParams.get("tab") as WorkArea) ?? "form-submissions";
-  const activeTab: WorkArea = ["form-submissions", "demos-created", "solvia-requests", "blog-posts"].includes(tabParam)
-    ? tabParam
-    : "form-submissions";
+  const activeTab = parseDashboardTab(searchParams.get("tab"));
 
   return (
     <div className="space-y-6">
+      {activeTab === "overview" && <Overview />}
       {activeTab === "form-submissions" && <FormSubmissionsArea />}
       {activeTab === "demos-created" && <DemosCreatedArea />}
       {activeTab === "solvia-requests" && <SolviaRequestsArea />}

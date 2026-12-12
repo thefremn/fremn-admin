@@ -5,6 +5,8 @@ import { Copy } from "lucide-react";
 import { toast } from "sonner";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { DemoLead, DemoStatus } from "@/lib/db/types";
+import { DEMO_STATUSES } from "@/lib/db/statuses";
+import { StatusSelect } from "@/components/ui/status-select";
 
 interface DataTableProps {
   demos: DemoLead[];
@@ -42,33 +44,6 @@ function relativeTime(createdAt: string): string {
   return `${Math.floor(months / 12)} yr ago`;
 }
 
-function StatusSelect({
-  value,
-  onChange,
-  disabled,
-}: {
-  value: DemoStatus;
-  onChange: (status: DemoStatus) => void;
-  disabled: boolean;
-}) {
-  const isNew = value === "new";
-  return (
-    <select
-      value={value}
-      onChange={(e) => onChange(e.target.value as DemoStatus)}
-      disabled={disabled}
-      className={`border-none bg-transparent px-1 py-0.5 whitespace-nowrap rounded-full text-[13px] leading-[18px] font-inter focus-visible:ring-0 focus-visible:border-transparent w-[150px] ${
-        isNew ? "bg-primary text-on-primary" : "bg-surface-toggle text-ink-inactive"
-      }`}
-    >
-      {Object.entries(STATUS_LABELS).map(([key, label]) => (
-        <option key={key} value={key as DemoStatus}>
-          {label}
-        </option>
-      ))}
-    </select>
-  );
-}
 
 export function DataTable({
   demos,
@@ -99,7 +74,7 @@ export function DataTable({
     <div className="overflow-x-auto border-t border-hairline">
       <table className="w-full text-left border-collapse">
         <thead>
-          <tr className="text-[12px] font-dm-mono font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase border-b border-hairline">
+          <tr className="text-[12px] font-sans tabular-nums font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase border-b border-hairline">
             {hasSelection && (
               <th className="h-[56px] px-4 pb-[10px] text-center">
                 <Checkbox
@@ -137,7 +112,7 @@ export function DataTable({
               <tr
                 key={id}
                 className={`group cursor-pointer border-b border-hairline transition-colors ${
-                  isOpen ? "surface-track" : ""
+                  isOpen ? "surface-track row-open" : ""
                 }`}
                 onClick={() => onSelect(id)}
               >
@@ -153,15 +128,15 @@ export function DataTable({
                   </td>
                 )}
                 <td className="h-[56px] px-4 align-middle whitespace-normal" onClick={(e) => e.stopPropagation()}>
-                  <div className="font-inter text-[16px] leading-[22px] tracking-[-0.2px] text-ink font-[350]">
+                  <div className="font-sans text-[16px] leading-[22px] tracking-[-0.2px] text-ink font-[350]">
                     {demo.clinic_name}
                   </div>
-                  <div className="font-inter text-[14px] leading-[20px] tracking-[-0.1px] text-ink-muted mt-0.5">
+                  <div className="font-sans text-[14px] leading-[20px] tracking-[-0.1px] text-ink-muted mt-0.5">
                     {demo.doctor_name}
                   </div>
                 </td>
                 <td className="h-[56px] px-4 align-middle text-left">
-                  <span className="font-inter text-[15px] leading-[22px] text-ink">
+                  <span className="font-sans text-[15px] leading-[22px] text-ink">
                     {demo.location_city}
                   </span>
                 </td>
@@ -169,7 +144,7 @@ export function DataTable({
                   <div className="flex items-center gap-2">
                     <a
                       href={`tel:${demo.phone}`}
-                      className="font-inter text-[15px] leading-[22px] text-ink underline underline-offset-4 hover:text-ink-inactive"
+                      className="font-sans text-[15px] leading-[22px] text-ink underline underline-offset-4 hover:text-ink-inactive"
                     >
                       {demo.phone}
                     </a>
@@ -184,7 +159,7 @@ export function DataTable({
                   </div>
                 </td>
                 <td className="h-[56px] px-4 align-middle text-left">
-                  <span className="font-inter text-[15px] leading-[22px] text-ink">
+                  <span className="font-sans text-[15px] leading-[22px] text-ink">
                     {demo.consent ? "Yes" : "No"}
                   </span>
                 </td>
@@ -192,17 +167,19 @@ export function DataTable({
                   className="h-[56px] px-4 align-middle text-left"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <StatusSelect
+                  <StatusSelect<DemoStatus>
                     value={demo.status}
+                    options={DEMO_STATUSES}
+                    labels={STATUS_LABELS}
                     onChange={(status) => onStatusChange(id, status)}
-                    disabled={isUpdating}
+                    loading={isUpdating}
                   />
                 </td>
                 <td className="h-[56px] px-4 align-middle text-right group">
-                  <span className="font-dm-mono text-[13px] leading-[18px] text-ink-inactive">
+                  <span className="font-sans tabular-nums text-[13px] leading-[18px] text-ink-inactive">
                     {relativeTime(demo.created_at)}
                   </span>
-                  <span className="font-dm-mono text-[13px] leading-[18px] text-ink opacity-0 group-hover:opacity-100 ml-1">
+                  <span className="font-sans tabular-nums text-[13px] leading-[18px] text-ink opacity-0 group-hover:opacity-100 ml-1">
                     {absolute}
                   </span>
                 </td>

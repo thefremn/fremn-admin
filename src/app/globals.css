@@ -33,6 +33,15 @@
   --color-accent-10:       #3b73ed;
   --color-accent-90:       #1d4ed8;
   --color-accent-foreground:#ffffff;
+  /* Form fields */
+  --color-field:              #f1f1f3;
+  --color-field-border:       #c4c4cc;
+  --color-field-border-hover: #8e8e98;
+  /* App header: near-black in both themes */
+  --color-header:          #0b0b0b;
+  --color-on-header:       #ffffff;
+  --color-on-header-muted: #a1a1a1;
+  --color-header-hover:    #282828;
 }
 
 /* Radii */
@@ -83,6 +92,13 @@
   --color-accent-10:       var(--color-accent-10);
   --color-accent-90:       var(--color-accent-90);
   --color-accent-foreground:var(--color-accent-foreground);
+  --color-field:              var(--color-field);
+  --color-field-border:       var(--color-field-border);
+  --color-field-border-hover: var(--color-field-border-hover);
+  --color-header:          var(--color-header);
+  --color-on-header:       var(--color-on-header);
+  --color-on-header-muted: var(--color-on-header-muted);
+  --color-header-hover:    var(--color-header-hover);
 
   /* Radii */
   --radius-none: var(--radius-none);
@@ -105,10 +121,43 @@
   --spacing-section-lg: var(--spacing-section-lg);
   --spacing-row: var(--spacing-row);
 
-  /* Typography — set by next/font variables in layout */
-  --font-newsreader: var(--font-newsreader), serif;
-  --font-inter:    var(--font-inter), sans-serif;
-  --font-dm-mono:  var(--font-dm-mono), monospace;
+  /* shadcn semantic colours, mapped to FREMN tokens in :root (below). */
+  --color-background:       var(--background);
+  --color-foreground:       var(--foreground);
+  --color-muted:            var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border:           var(--border);
+  --color-ring:             var(--ring);
+  --color-input:            var(--input);
+  --color-destructive:      var(--destructive);
+  --color-popover:          var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card:             var(--card);
+  --color-card-foreground:  var(--card-foreground);
+
+  /* Typography: Inter everywhere (font-sans); DM Mono only for code (font-code) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-code: var(--font-dm-mono), ui-monospace, SFMono-Regular, monospace;
+  @keyframes ui-col-in {
+  from {
+    max-width:         0;
+    opacity:         0;
+    }
+  to {
+    max-width:         1em;
+    opacity:         1;
+    }
+  }
+  @keyframes ui-col-out {
+  from {
+    max-width:         1em;
+    opacity:         1;
+    }
+  to {
+    max-width:         0;
+    opacity:         0;
+    }
+  }
 }
 
 @layer base {
@@ -118,13 +167,12 @@
   body {
     background-color: var(--color-canvas);
     color: var(--color-ink-soft);
-    font-family: var(--font-inter);
+    font-family: var(--font-sans);
   }
 }
 
 /* Remove old glow, gradients, blurs */
 .glow,
-.fremn-input,
 ::-webkit-scrollbar,
 ::-webkit-scrollbar-track,
 ::-webkit-scrollbar-thumb {
@@ -133,18 +181,25 @@
 
 /* Utility: ink underline for search field */
 .ink-underline {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid var(--color-ink);
-  border-radius: 0;
+  height: 36px;
+  padding: 0 12px;
+  background: var(--color-field);
+  border: 1px solid var(--color-field-border);
+  border-radius: 8px;
   color: var(--color-ink);
+  transition: border-color 150ms, box-shadow 150ms, background-color 150ms;
+}
+.ink-underline:hover {
+  border-color: var(--color-field-border-hover);
 }
 .ink-underline::placeholder {
   color: var(--color-ink-subtle);
 }
 .ink-underline:focus {
   outline: none;
-  border-bottom: 1px solid var(--color-ink);
+  background: var(--color-canvas);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
 }
 
 /* Utility: hairline row border */
@@ -210,3 +265,173 @@
 .accent-checkbox [role="checkbox"][aria-checked="true"] svg {
   stroke: var(--color-accent-foreground) !important;
 }
+
+/* ============================================================
+   Status tones — one colour family per pipeline stage.
+   Text is the 700 shade on a 50 tint (WCAG AA). Status is always
+   shown with its label too, never by colour alone.
+   ============================================================ */
+:root {
+  --tone-blue-bg:   #eff6ff; --tone-blue-fg:   #1d4ed8; --tone-blue-dot:   #2563eb; --tone-blue-ring:   #bfdbfe;
+  --tone-amber-bg:  #fffbeb; --tone-amber-fg:  #b45309; --tone-amber-dot:  #f59e0b; --tone-amber-ring:  #fde68a;
+  --tone-violet-bg: #f5f3ff; --tone-violet-fg: #6d28d9; --tone-violet-dot: #8b5cf6; --tone-violet-ring: #ddd6fe;
+  --tone-teal-bg:   #ecfeff; --tone-teal-fg:   #0e7490; --tone-teal-dot:   #0891b2; --tone-teal-ring:   #a5f3fc;
+  --tone-green-bg:  #f0fdf4; --tone-green-fg:  #15803d; --tone-green-dot:  #22c55e; --tone-green-ring:  #bbf7d0;
+  --tone-grey-bg:   #f4f4f5; --tone-grey-fg:   #52525b; --tone-grey-dot:   #a1a1aa; --tone-grey-ring:   #e4e4e7;
+  --tone-red-bg:    #fef2f2; --tone-red-fg:    #b91c1c; --tone-red-dot:    #ef4444; --tone-red-ring:    #fecaca;
+}
+
+.tone-blue   { --tone-bg: var(--tone-blue-bg);   --tone-fg: var(--tone-blue-fg);   --tone-dot: var(--tone-blue-dot);   --tone-ring: var(--tone-blue-ring); }
+.tone-amber  { --tone-bg: var(--tone-amber-bg);  --tone-fg: var(--tone-amber-fg);  --tone-dot: var(--tone-amber-dot);  --tone-ring: var(--tone-amber-ring); }
+.tone-violet { --tone-bg: var(--tone-violet-bg); --tone-fg: var(--tone-violet-fg); --tone-dot: var(--tone-violet-dot); --tone-ring: var(--tone-violet-ring); }
+.tone-teal   { --tone-bg: var(--tone-teal-bg);   --tone-fg: var(--tone-teal-fg);   --tone-dot: var(--tone-teal-dot);   --tone-ring: var(--tone-teal-ring); }
+.tone-green  { --tone-bg: var(--tone-green-bg);  --tone-fg: var(--tone-green-fg);  --tone-dot: var(--tone-green-dot);  --tone-ring: var(--tone-green-ring); }
+.tone-grey   { --tone-bg: var(--tone-grey-bg);   --tone-fg: var(--tone-grey-fg);   --tone-dot: var(--tone-grey-dot);   --tone-ring: var(--tone-grey-ring); }
+.tone-red    { --tone-bg: var(--tone-red-bg);    --tone-fg: var(--tone-red-fg);    --tone-dot: var(--tone-red-dot);    --tone-ring: var(--tone-red-ring); }
+
+/* Pill surface for a status tag or status dropdown */
+.tone-pill {
+  background-color: var(--tone-bg);
+  color: var(--tone-fg);
+  box-shadow: inset 0 0 0 1px var(--tone-ring);
+}
+.tone-dot {
+  background-color: var(--tone-dot);
+}
+
+
+/* Accent: the open table row gets a brand-blue bar on its leading edge */
+tr.row-open > td:first-child {
+  box-shadow: inset 3px 0 0 var(--color-accent);
+}
+/* Charts (components/earnings-chart.tsx) are written against shadcn's
+   semantic tokens; map them to FREMN tokens. The highlighted bar
+   (bg-primary) takes the brand accent. */
+.chart-theme {
+  --color-primary:    var(--color-accent);
+}
+
+/* ============================================================
+   Dark theme (default). Applied by next-themes as .dark on <html>.
+   Same token names, so components need no dark: variants.
+   ============================================================ */
+.dark {
+  /* "primary" is the strong/inverse fill (active tab capsule, checked
+     controls): black on light, near-white on dark. */
+  --color-primary:         #f4f4f5;
+  --color-on-primary:      #0b0b0c;
+  --color-on-primary-muted:#52525b;
+  --color-button-smoke:    #e4e4e7;
+  --color-canvas:          #0e0e10;
+  --color-surface-track:   #18181b;
+  --color-surface-toggle:  #222226;
+  --color-hairline:        #27272a;
+  --color-hairline-bar:    #2c2c30;
+  --color-timeline-rail:   #2c2c30;
+  --color-key-border:      #3f3f46;
+  --color-ink:             #fafafa;
+  --color-ink-soft:        #e4e4e7;
+  --color-ink-muted:       #a1a1aa;
+  --color-ink-inactive:    #a1a1aa;
+  --color-ink-subtle:      #71717a;
+  --color-ink-eyebrow:     #8b8b94;
+  /* Accent keeps #2563eb for filled buttons (white text AA); lighter steps for text/hover. */
+  --color-accent-10:       #3b82f6;
+  --color-accent-90:       #60a5fa;
+  --color-field:              #1e1e23;
+  --color-field-border:       #4a4a54;
+  --color-field-border-hover: #6e6e7a;
+  --color-header:          #08080a;
+  --color-on-header:       #fafafa;
+  --color-on-header-muted: #a1a1aa;
+  --color-header-hover:    #1f1f23;
+
+  /* Status tones: tint of the dot, 300-shade text. Dots validated for the
+     dark surface (lightness band + colour-blind separation). */
+  --tone-blue-bg:   rgba(59,130,246,0.14);  --tone-blue-fg:   #93c5fd; --tone-blue-dot:   #3b82f6; --tone-blue-ring:   rgba(59,130,246,0.32);
+  --tone-amber-bg:  rgba(217,119,6,0.16);   --tone-amber-fg:  #fcd34d; --tone-amber-dot:  #d97706; --tone-amber-ring:  rgba(217,119,6,0.36);
+  --tone-violet-bg: rgba(139,92,246,0.16);  --tone-violet-fg: #c4b5fd; --tone-violet-dot: #8b5cf6; --tone-violet-ring: rgba(139,92,246,0.36);
+  --tone-teal-bg:   rgba(8,145,178,0.18);   --tone-teal-fg:   #67e8f9; --tone-teal-dot:   #0891b2; --tone-teal-ring:   rgba(8,145,178,0.4);
+  --tone-green-bg:  rgba(16,185,129,0.14);  --tone-green-fg:  #6ee7b7; --tone-green-dot:  #10b981; --tone-green-ring:  rgba(16,185,129,0.32);
+  --tone-grey-bg:   rgba(161,161,170,0.12); --tone-grey-fg:   #d4d4d8; --tone-grey-dot:   #71717a; --tone-grey-ring:   rgba(161,161,170,0.28);
+  --tone-red-bg:    rgba(239,68,68,0.14);   --tone-red-fg:    #fca5a5; --tone-red-dot:    #ef4444; --tone-red-ring:    rgba(239,68,68,0.34);
+}
+.dark .accent-link { color: #60a5fa; }
+.dark .accent-link:hover { color: #93c5fd; }
+
+/* ============================================================
+   shadcn/ui semantic tokens → FREMN tokens. Inputs, selects,
+   dialogs and menus in components/ui read these. Because they
+   reference FREMN tokens, they follow the light/dark theme.
+   ============================================================ */
+:root {
+  --background:         var(--color-canvas);
+  --foreground:         var(--color-ink-soft);
+  --card:               var(--color-canvas);
+  --card-foreground:    var(--color-ink-soft);
+  --popover:            var(--color-canvas);
+  --popover-foreground: var(--color-ink-soft);
+  --muted:              var(--color-surface-toggle);
+  --muted-foreground:   var(--color-ink-muted);
+  --border:             var(--color-hairline);
+  --input:              var(--color-key-border);
+  --ring:               var(--color-accent);
+  --destructive:        #dc2626;
+}
+.dark {
+  --destructive:        #f87171;
+}
+
+/* Form fields: grey fill + visible border, white/canvas and blue ring on focus. */
+.field {
+  background-color: var(--color-field);
+  border: 1px solid var(--color-field-border);
+  color: var(--color-ink);
+}
+.field:hover:not(:disabled):not(:focus-visible) {
+  border-color: var(--color-field-border-hover);
+}
+.field:focus-visible,
+.field:focus-within:not(input):not(textarea) {
+  background-color: var(--color-canvas);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-accent) 20%, transparent);
+  outline: none;
+}
+.field::placeholder {
+  color: var(--color-ink-subtle);
+}
+.field[aria-invalid="true"] {
+  border-color: var(--destructive);
+}
+
+/* ============================================================
+   Blog article typography — used by the editor's Preview tab and
+   /preview/[slug]. Token-based, so it reads in light and dark.
+   (Tailwind's preflight strips heading sizes, list bullets etc.)
+   ============================================================ */
+.blog-prose {
+  color: var(--color-ink-soft);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+.blog-prose > * + * { margin-top: 1em; }
+.blog-prose h2 { color: var(--color-ink); font-size: 1.6em; font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; margin-top: 1.6em; }
+.blog-prose h3 { color: var(--color-ink); font-size: 1.3em; font-weight: 600; line-height: 1.3; margin-top: 1.4em; }
+.blog-prose h4 { color: var(--color-ink); font-size: 1.1em; font-weight: 600; margin-top: 1.2em; }
+.blog-prose > :first-child { margin-top: 0; }
+.blog-prose strong, .blog-prose b { color: var(--color-ink); font-weight: 600; }
+.blog-prose a { color: var(--color-accent); text-decoration: underline; text-underline-offset: 2px; }
+.dark .blog-prose a { color: #60a5fa; }
+.blog-prose ul { list-style: disc; padding-left: 1.4em; }
+.blog-prose ol { list-style: decimal; padding-left: 1.4em; }
+.blog-prose li + li { margin-top: 0.35em; }
+.blog-prose li::marker { color: var(--color-ink-subtle); }
+.blog-prose blockquote { border-left: 3px solid var(--color-accent); padding-left: 1em; color: var(--color-ink-muted); font-style: italic; }
+.blog-prose code { font-family: var(--font-code); font-size: 0.9em; background: var(--color-surface-toggle); border-radius: 4px; padding: 0.1em 0.35em; }
+.blog-prose pre { background: var(--color-surface-track); border: 1px solid var(--color-hairline); border-radius: 8px; padding: 1em; overflow-x: auto; }
+.blog-prose pre code { background: none; padding: 0; }
+.blog-prose hr { border: 0; border-top: 1px solid var(--color-hairline); margin: 2em 0; }
+.blog-prose img { max-width: 100%; height: auto; border-radius: 8px; }
+.blog-prose figcaption { color: var(--color-ink-muted); font-size: 0.875em; margin-top: 0.5em; }

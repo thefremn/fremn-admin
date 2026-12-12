@@ -18,12 +18,14 @@ export async function GET(request: Request) {
   const published = searchParams.get("published");
   const search = searchParams.get("search") || undefined;
   const page = Number(searchParams.get("page") || "1");
+  const pageSizeParam = Number(searchParams.get("pageSize"));
+  const pageSize = Number.isFinite(pageSizeParam) && pageSizeParam > 0 ? pageSizeParam : undefined;
 
   const filter: "all" | "published" | "draft" =
     published === "true" ? "published" : published === "false" ? "draft" : "all";
 
   try {
-    const result = await listPosts({ filter, search, page });
+    const result = await listPosts({ filter, search, page, pageSize });
     return Response.json(result);
   } catch (err) {
     return Response.json(

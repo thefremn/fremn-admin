@@ -7,6 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CrmButton } from "@/components/ui/crm-button";
+import { ThemeSwitcher } from "@/components/ThemeSwitcher";
 import { supabase } from "@/lib/supabase";
 
 export default function LoginPage() {
@@ -32,18 +33,19 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-canvas flex items-center justify-center relative">
+      <ThemeSwitcher className="absolute right-4 top-4 z-20" />
       <div className="relative z-10 w-full max-w-md px-4">
         <div className="text-center mb-8">
-          <h1 className="font-newsreader text-[48px] font-[600] leading-[54px] tracking-[-2px] text-ink-soft">
+          <h1 className="font-sans text-[48px] font-[600] leading-[54px] tracking-[-2px] text-ink-soft">
             FREMN
           </h1>
-          <p className="font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink-muted mt-1">
+          <p className="font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink-muted mt-1">
             Content Management System
           </p>
         </div>
 
         <Card className="bg-canvas border border-hairline rounded-md p-8">
-          <h2 className="font-inter text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft mb-6">
+          <h2 className="font-sans text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft mb-6">
             Sign in to continue
           </h2>
 
@@ -55,7 +57,7 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label className="font-inter text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted uppercase tracking-wider">
+              <Label className="font-sans text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted uppercase tracking-wider">
                 Email
               </Label>
               <Input
@@ -69,7 +71,7 @@ export default function LoginPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label className="font-inter text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted uppercase tracking-wider">
+              <Label className="font-sans text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted uppercase tracking-wider">
                 Password
               </Label>
               <Input

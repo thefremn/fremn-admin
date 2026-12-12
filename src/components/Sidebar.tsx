@@ -48,7 +48,7 @@ export default function Sidebar({ isOpen, onClose }: SidebarProps) {
     >
       <div className="px-6 py-6 flex items-center justify-between">
         <div>
-          <span className="font-newsreader text-[16px] font-[600] leading-[22px] tracking-[-0.2px] text-ink-soft">
+          <span className="font-sans text-[16px] font-[600] leading-[22px] tracking-[-0.2px] text-ink-soft">
             FREMN
           </span>
         </div>

@@ -23,8 +23,10 @@ export interface DataTableProps<T> {
   onSelectAll: (checked: boolean) => void;
   onRowClick?: (row: T) => void;
   selectedRowId: string | number | null;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
+  /** Pass both to show the table's own search field. Omit when the page renders its own. */
+  searchQuery?: string;
+  onSearchChange?: (value: string) => void;
+  searchPlaceholder?: string;
   emptyState: React.ReactNode;
   className?: string;
 }
@@ -39,6 +41,7 @@ export function DataTable<T>({
   selectedRowId,
   searchQuery,
   onSearchChange,
+  searchPlaceholder = "Search",
   emptyState,
   className,
 }: DataTableProps<T>) {
@@ -47,22 +50,23 @@ export function DataTable<T>({
 
   return (
     <div className={cn("relative w-full", className)}>
-      {/* Search field */}
-      <div className="flex items-end gap-4 mb-6">
-        <input
-          type="text"
-          placeholder="Search name, email or clinic"
-          className="ink-underline w-full max-w-[320px] font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink placeholder-ink-subtle focus:ring-0 focus:border-ink"
-          value={searchQuery}
-          onChange={(e) => onSearchChange(e.target.value)}
-        />
-        {hasSelection && null}
-      </div>
+      {onSearchChange && (
+        <div className="flex items-end gap-4 mb-6">
+          <input
+            type="search"
+            aria-label={searchPlaceholder}
+            placeholder={searchPlaceholder}
+            className="ink-underline w-full max-w-[320px] font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink placeholder-ink-subtle focus:ring-0 focus:border-ink"
+            value={searchQuery ?? ""}
+            onChange={(e) => onSearchChange(e.target.value)}
+          />
+        </div>
+      )}
 
       <div className="overflow-x-auto border-b border-hairline">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="text-[12px] font-dm-mono font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase">
+            <tr className="text-[12px] font-sans tabular-nums font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase">
               {hasSelection && (
                 <th className="h-[56px] px-4 pb-[10px] text-center">
                   <Checkbox
@@ -76,7 +80,7 @@ export function DataTable<T>({
                 <th
                   key={col.key}
                   className={cn(
-                    "h-[56px] px-4 pb-[10px] font-dm-mono text-[12px] font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase whitespace-nowrap",
+                    "h-[56px] px-4 pb-[10px] font-sans tabular-nums text-[12px] font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase whitespace-nowrap",
                     col.width ? `w-[${col.width}]` : "",
                   )}
                 >
@@ -90,7 +94,7 @@ export function DataTable<T>({
               <tr>
                 <td
                   colSpan={columns.length + (hasSelection ? 1 : 0)}
-                  className="h-[56px] px-4 text-center text-ink-muted font-inter text-[22px] font-[350] leading-[30px] tracking-[-0.5px]"
+                  className="h-[56px] px-4 text-center text-ink-muted font-sans text-[22px] font-[350] leading-[30px] tracking-[-0.5px]"
                 >
                   {emptyState}
                 </td>
@@ -106,7 +110,7 @@ export function DataTable<T>({
                     key={id}
                     className={cn(
                       "group cursor-pointer border-b border-hairline hover:bg-surface-track transition-colors",
-                      isSelected ? "surface-track" : "",
+                      isSelected ? "surface-track row-open" : "",
                     )}
                     onClick={() => onRowClick?.(row)}
                   >
@@ -127,8 +131,8 @@ export function DataTable<T>({
                         <td
                           key={col.key}
                           className={cn(
-                            "h-[56px] px-4 align-middle font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px]",
-                            col.isName ? "text-ink font-inter text-[16px] font-[350] leading-[22px] tracking-[-0.2px]" : "text-ink-soft",
+                            "h-[56px] px-4 align-middle font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px]",
+                            col.isName ? "text-ink font-sans text-[16px] font-[350] leading-[22px] tracking-[-0.2px]" : "text-ink-soft",
                             col.isMeta ? "text-ink-muted text-[14px] font-[350] leading-[20px] tracking-[-0.1px]" : "",
                             col.width ? `w-[${col.width}]` : "",
                             isHidden ? "hidden sm:table-cell" : "",

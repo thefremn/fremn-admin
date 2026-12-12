@@ -34,10 +34,10 @@ export function DeleteDialog({
     <AlertDialog open={open} onOpenChange={(v) => !v && onCancel()}>
       <AlertDialogContent className="bg-canvas border border-hairline rounded-none p-6 text-ink-soft">
         <AlertDialogHeader>
-          <AlertDialogTitle className="font-newsreader text-[32px] leading-[38px] font-[600] tracking-[-1px] text-ink-soft">
+          <AlertDialogTitle className="font-sans text-[32px] leading-[38px] font-[600] tracking-[-1px] text-ink-soft">
             Delete demo{isBulk ? "s" : ""}?
           </AlertDialogTitle>
-          <AlertDialogDescription className="font-inter text-[15px] leading-[22px] text-ink mt-2">
+          <AlertDialogDescription className="font-sans text-[15px] leading-[22px] text-ink mt-2">
             {isBulk
               ? `Are you sure you want to delete ${count} selected demos? This cannot be undone.`
               : `Are you sure you want to delete the demo for ${clinicName}? This cannot be undone.`}
@@ -46,14 +46,14 @@ export function DeleteDialog({
         <AlertDialogFooter>
           <AlertDialogCancel
             onClick={onCancel}
-            className="font-inter text-[14px] leading-[18px] text-ink-inactive hover:text-ink px-4 py-2 rounded-md hover:bg-surface-toggle"
+            className="font-sans text-[14px] leading-[18px] text-ink-inactive hover:text-ink px-4 py-2 rounded-md hover:bg-surface-toggle"
           >
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
             onClick={onConfirm}
             disabled={loading}
-            className="font-inter text-[14px] leading-[18px] text-ink bg-canvas border border-ink px-4 py-2 rounded-md hover:bg-surface-track"
+            className="font-sans text-[14px] leading-[18px] text-ink bg-canvas border border-ink px-4 py-2 rounded-md hover:bg-surface-track"
           >
             {loading ? "Deleting…" : "Delete"}
           </AlertDialogAction>

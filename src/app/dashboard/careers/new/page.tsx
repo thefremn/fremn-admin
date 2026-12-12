@@ -88,7 +88,7 @@ export default function NewCareerPage() {
       <Button
         variant="ghost"
         onClick={() => router.push("/dashboard/careers")}
-        className="mb-6 gap-2 text-muted-text hover:text-primary-text"
+        className="mb-6 gap-2 text-ink-muted hover:text-ink"
       >
         <ArrowLeft size={16} />
         Back to Careers
@@ -96,7 +96,7 @@ export default function NewCareerPage() {
 
       <Card className="bg-surface border-[rgba(255,255,255,0.06)] rounded-2xl p-8 space-y-6">
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Title *</Label>
+          <Label className="text-ink-muted text-sm">Title *</Label>
           <Input
             value={form.title}
             onChange={(e) => set("title", e.target.value)}
@@ -107,7 +107,7 @@ export default function NewCareerPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Department *</Label>
+          <Label className="text-ink-muted text-sm">Department *</Label>
           <Input
             value={form.department}
             onChange={(e) => set("department", e.target.value)}
@@ -119,7 +119,7 @@ export default function NewCareerPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-muted-text text-sm">Location *</Label>
+            <Label className="text-ink-muted text-sm">Location *</Label>
             <Input
               value={form.location}
               onChange={(e) => set("location", e.target.value)}
@@ -128,7 +128,7 @@ export default function NewCareerPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-muted-text text-sm">Type</Label>
+            <Label className="text-ink-muted text-sm">Type</Label>
             <Select value={form.type} onValueChange={(v) => set("type", v ?? "Full-time")} disabled={loading}>
               <SelectTrigger className="fremn-input">
                 <SelectValue />
@@ -144,7 +144,7 @@ export default function NewCareerPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Tags (press Enter or comma to add)</Label>
+          <Label className="text-ink-muted text-sm">Tags (press Enter or comma to add)</Label>
           <Input
             value={tagInput}
             onChange={(e) => setTagInput(e.target.value)}
@@ -172,7 +172,7 @@ export default function NewCareerPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Email Subject</Label>
+          <Label className="text-ink-muted text-sm">Email Subject</Label>
           <Input
             value={form.email_subject}
             onChange={(e) => set("email_subject", e.target.value)}
@@ -184,7 +184,7 @@ export default function NewCareerPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-muted-text text-sm">Display Order</Label>
+            <Label className="text-ink-muted text-sm">Display Order</Label>
             <Input
               type="number"
               value={form.display_order}
@@ -199,7 +199,7 @@ export default function NewCareerPage() {
               onCheckedChange={(v) => set("active", v)}
               disabled={loading}
             />
-            <Label className="text-muted-text text-sm">Active</Label>
+            <Label className="text-ink-muted text-sm">Active</Label>
           </div>
         </div>
 
