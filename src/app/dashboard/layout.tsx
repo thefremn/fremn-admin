@@ -1,43 +1,81 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { toast } from "sonner";
+import { AppHeader } from "@/components/AppHeader";
 import { CRMShell } from "@/components/CRMShell";
 import { useAuth } from "@/context/AuthContext";
+import type { DashboardStats } from "@/lib/db/stats";
+import { parseDashboardTab } from "@/lib/dashboard-tabs";
 
-// Single config object for placeholder stats — easy to wire to real data later.
-const STATS_CONFIG = {
-  "form-submissions": { label: "Form submissions", value: 124, note: "3 since yesterday" },
-  "demos-created": { label: "Demos created", value: 18, note: "2 this week" },
-  "solvia-requests": { label: "Solvia requests", value: 42, note: "5 awaiting reply" },
-  "blog-posts": { label: "Blog posts", value: 26, note: "4 scheduled" },
-} as const;
+const PENDING = "—";
 
-const TABS = [
-  { key: "form-submissions", label: "Form submissions", count: 124 },
-  { key: "demos-created", label: "Demos created", count: 18 },
-  { key: "solvia-requests", label: "Solvia requests", count: 42 },
-  { key: "blog-posts", label: "Blog posts", count: 26 },
-] as const;
+function buildTabs(stats: DashboardStats | null) {
+  return [
+    { key: "overview", label: "Overview" },
+    { key: "form-submissions", label: "Form submissions", count: stats?.requests.total ?? PENDING },
+    { key: "demos-created", label: "Demos created", count: stats?.demos.total ?? PENDING },
+    { key: "solvia-requests", label: "Solvia requests", count: stats?.solvia.total ?? PENDING },
+    { key: "blog-posts", label: "Blog posts", count: stats?.blog.total ?? PENDING },
+  ];
+}
+
+async function fetchStats(): Promise<DashboardStats> {
+  const res = await fetch("/api/stats", { cache: "no-store" });
+  const body = await res.json();
+  if (!res.ok) throw new Error(body?.error ?? "Failed to load stats");
+  return body as DashboardStats;
+}
+
+function DashboardTabs({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const activeTab = parseDashboardTab(searchParams.get("tab"));
+  const [stats, setStats] = useState<DashboardStats | null>(null);
+
+  // Refresh tab counts on tab change and when the window regains focus,
+  // so they follow edits and deletes made in the work areas.
+  useEffect(() => {
+    let cancelled = false;
+    const refresh = () => {
+      fetchStats()
+        .then((next) => {
+          if (!cancelled) setStats(next);
+        })
+        .catch((err) => {
+          toast.error(err instanceof Error ? err.message : "Failed to load stats");
+        });
+    };
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("focus", refresh);
+    };
+  }, [activeTab]);
+
+  return (
+    <CRMShell
+      tabs={buildTabs(stats)}
+      activeTab={activeTab}
+      onTabChange={(key) => router.replace(`/dashboard?tab=${key}`, { scroll: false })}
+    >
+      {children}
+    </CRMShell>
+  );
+}
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { loading, session } = useAuth();
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<string>(() => {
-    if (typeof window !== "undefined") {
-      const tab = new URL(window.location.href).searchParams.get("tab");
-      if (tab && TABS.some((t) => t.key === tab)) return tab;
-    }
-    return "form-submissions";
-  });
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!loading && !session) {
       router.push("/login");
     }
   }, [loading, session, router]);
-
-  const figures = Object.values(STATS_CONFIG);
 
   if (loading || !session) {
     return (
@@ -48,18 +86,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   return (
-    <CRMShell
-      figures={figures}
-      tabs={TABS}
-      activeTab={activeTab}
-      onTabChange={(key) => {
-        setActiveTab(key);
-        const url = new URL(window.location.href);
-        url.searchParams.set("tab", key);
-        window.history.replaceState({}, "", url.toString());
-      }}
-    >
-      {children}
-    </CRMShell>
+    <div className="min-h-screen bg-canvas">
+      <AppHeader />
+      {pathname === "/dashboard" ? (
+        <Suspense fallback={null}>
+          <DashboardTabs>{children}</DashboardTabs>
+        </Suspense>
+      ) : pathname === "/dashboard/blog" || pathname === "/dashboard/demos" ? (
+        // These list pages render their own CRMShell (filter tabs + workspace).
+        children
+      ) : (
+        <main className="px-6 lg:px-12 py-8">
+          <div className="max-w-[1600px] mx-auto">{children}</div>
+        </main>
+      )}
+    </div>
   );
 }

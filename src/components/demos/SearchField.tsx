@@ -38,7 +38,7 @@ const SearchField = forwardRef<HTMLInputElement, SearchFieldProps>(
         <input
           ref={inputRef}
           type="text"
-          className="ink-underline w-full h-[44px] font-inter text-[15px] leading-[22px] text-ink placeholder:text-ink-subtle focus:ring-0 focus-visible:ring-0 sm:pr-10"
+          className="ink-underline w-full h-[44px] font-sans text-[15px] leading-[22px] text-ink placeholder:text-ink-subtle focus:ring-0 focus-visible:ring-0 sm:pr-10"
           placeholder={placeholder ?? "Search clinic, doctor, city or phone"}
           value={value}
           onChange={handleChange}

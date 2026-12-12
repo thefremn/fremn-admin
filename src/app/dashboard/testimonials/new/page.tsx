@@ -67,7 +67,7 @@ export default function NewTestimonialPage() {
       <Button
         variant="ghost"
         onClick={() => router.push("/dashboard/testimonials")}
-        className="mb-6 gap-2 text-muted-text hover:text-primary-text"
+        className="mb-6 gap-2 text-ink-muted hover:text-ink"
       >
         <ArrowLeft size={16} />
         Back to Testimonials
@@ -75,7 +75,7 @@ export default function NewTestimonialPage() {
 
       <Card className="bg-surface border-[rgba(255,255,255,0.06)] rounded-2xl p-8 space-y-6">
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Name *</Label>
+          <Label className="text-ink-muted text-sm">Name *</Label>
           <Input
             value={form.name}
             onChange={(e) => set("name", e.target.value)}
@@ -87,7 +87,7 @@ export default function NewTestimonialPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1.5">
-            <Label className="text-muted-text text-sm">Role *</Label>
+            <Label className="text-ink-muted text-sm">Role *</Label>
             <Input
               value={form.role}
               onChange={(e) => set("role", e.target.value)}
@@ -97,7 +97,7 @@ export default function NewTestimonialPage() {
             />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-muted-text text-sm">Location *</Label>
+            <Label className="text-ink-muted text-sm">Location *</Label>
             <Input
               value={form.location}
               onChange={(e) => set("location", e.target.value)}
@@ -109,7 +109,7 @@ export default function NewTestimonialPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Specialty *</Label>
+          <Label className="text-ink-muted text-sm">Specialty *</Label>
           <Input
             value={form.specialty}
             onChange={(e) => set("specialty", e.target.value)}
@@ -120,7 +120,7 @@ export default function NewTestimonialPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Quote *</Label>
+          <Label className="text-ink-muted text-sm">Quote *</Label>
           <Textarea
             value={form.quote}
             onChange={(e) => set("quote", e.target.value)}
@@ -132,7 +132,7 @@ export default function NewTestimonialPage() {
         </div>
 
         <div className="space-y-1.5">
-          <Label className="text-muted-text text-sm">Initials * (max 2 chars)</Label>
+          <Label className="text-ink-muted text-sm">Initials * (max 2 chars)</Label>
           <div className="flex gap-2">
             <Input
               value={form.initials}
@@ -147,7 +147,7 @@ export default function NewTestimonialPage() {
               variant="ghost"
               onClick={autoGenerateInitials}
               disabled={loading || !form.name}
-              className="bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.07)] text-muted-text hover:text-primary-text"
+              className="bg-[rgba(255,255,255,0.04)] border border-[rgba(255,255,255,0.07)] text-ink-muted hover:text-ink"
             >
               Auto-generate
             </Button>
@@ -160,7 +160,7 @@ export default function NewTestimonialPage() {
             onCheckedChange={(v) => set("active", v)}
             disabled={loading}
           />
-          <Label className="text-muted-text text-sm">Active</Label>
+          <Label className="text-ink-muted text-sm">Active</Label>
         </div>
 
         <CrmButton

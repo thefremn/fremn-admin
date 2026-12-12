@@ -30,7 +30,7 @@ export function BulkBar({
       )}
     >
       <div className="flex items-center gap-3">
-        <span className="font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink">
+        <span className="font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink">
           {selectedCount} selected
         </span>
       </div>

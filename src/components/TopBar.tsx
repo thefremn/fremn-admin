@@ -22,7 +22,7 @@ export default function TopBar({ title, onMenuToggle }: TopBarProps) {
         >
           <span className="text-[14px]">☰</span>
         </Button>
-        <h1 className="font-inter text-[16px] font-[350] leading-[22px] tracking-[-0.2px] text-ink-soft">
+        <h1 className="font-sans text-[16px] font-[350] leading-[22px] tracking-[-0.2px] text-ink-soft">
           {title}
         </h1>
       </div>

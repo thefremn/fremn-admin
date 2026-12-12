@@ -10,6 +10,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { DemoLead, DemoStatus } from "@/lib/db/types";
+import { statusTone, toneClass } from "@/lib/status-tone";
 
 interface DetailPanelProps {
   demo: DemoLead | null;
@@ -40,7 +41,6 @@ function StatusSelect({
   onChange: (status: DemoStatus) => void;
   disabled: boolean;
 }) {
-  const isNew = value === "new";
   return (
     <Select
       value={value}
@@ -49,17 +49,15 @@ function StatusSelect({
     >
       <SelectTrigger
         size="sm"
-        className={`text-[13px] leading-[18px] font-inter border-none bg-transparent px-1 py-0.5 whitespace-nowrap rounded-full ${
-          isNew
-            ? "bg-primary text-on-primary"
-            : "bg-surface-toggle text-ink-inactive"
-        } focus-visible:ring-0 focus-visible:border-transparent w-[140px]`}
+        className={`tone-pill ${toneClass(statusTone(value))} h-[28px] gap-1.5 rounded-full border-none pl-2.5 pr-2 text-[13px] leading-[18px] font-sans whitespace-nowrap focus-visible:ring-2 focus-visible:ring-accent w-auto min-w-[140px]`}
       >
+        <span aria-hidden className="tone-dot size-1.5 shrink-0 rounded-full" />
         <SelectValue />
       </SelectTrigger>
       <SelectContent className="border border-hairline bg-canvas text-ink p-0.5">
         {Object.entries(STATUS_LABELS).map(([key, label]) => (
           <SelectItem key={key} value={key as DemoStatus} className="text-[13px] leading-[18px]">
+            <span aria-hidden className={`tone-dot ${toneClass(statusTone(key))} size-1.5 shrink-0 rounded-full`} />
             {label}
           </SelectItem>
         ))}
@@ -126,7 +124,7 @@ export function DetailPanel({
           <X size={18} />
           <span className="sr-only">Close</span>
         </button>
-        <h2 className="font-newsreader text-[32px] leading-[38px] font-[600] tracking-[-1px] text-ink-soft truncate">
+        <h2 className="font-sans text-[32px] leading-[38px] font-[600] tracking-[-1px] text-ink-soft truncate">
           {demo.clinic_name}
         </h2>
       </div>
@@ -174,7 +172,7 @@ export function DetailPanel({
               case "created_at":
               case "updated_at":
                 render = (
-                  <span className="font-dm-mono text-[13px] leading-[18px] text-ink">
+                  <span className="font-sans tabular-nums text-[13px] leading-[18px] text-ink">
                     {new Date(value as string).toLocaleString("en-GB", {
                       day: "numeric",
                       month: "short",
@@ -192,7 +190,7 @@ export function DetailPanel({
             }
             return (
               <div key={field} className="space-y-0.5">
-                <p className="font-dm-mono text-[11px] leading-[11px] tracking-[-0.2px] text-ink-inactive uppercase">
+                <p className="font-sans tabular-nums text-[11px] leading-[11px] tracking-[-0.2px] text-ink-inactive uppercase">
                   {FIELD_LABELS[field as keyof DemoLead]}
                 </p>
                 {render}
@@ -202,8 +200,8 @@ export function DetailPanel({
         </div>
 
         <div className="pt-4 border-t border-hairline">
-          <p className="text-xs font-inter text-ink-muted">
-            ID: <span className="font-dm-mono text-ink">{demo.id}</span>
+          <p className="text-xs font-sans text-ink-muted">
+            ID: <span className="font-sans tabular-nums text-ink">{demo.id}</span>
           </p>
         </div>
       </div>
@@ -214,7 +212,7 @@ export function DetailPanel({
           <button
             type="button"
             onClick={onDelete}
-            className="text-sm font-inter text-ink-inactive hover:text-ink underline underline-offset-4 transition-colors px-2 py-2 rounded-md hover:bg-surface-toggle"
+            className="text-sm font-sans text-ink-inactive hover:text-ink underline underline-offset-4 transition-colors px-2 py-2 rounded-md hover:bg-surface-toggle"
           >
             Delete
           </button>

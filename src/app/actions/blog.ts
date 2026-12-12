@@ -74,8 +74,9 @@ export async function saveBlogPost(input: BlogPostInput & { id?: number }): Prom
       post = await createPost(fields as never);
     }
 
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${post.id}`);
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/blog/${post.id}`);
     return { ok: true, post };
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to save post";
@@ -93,8 +94,9 @@ export async function saveBlogPost(input: BlogPostInput & { id?: number }): Prom
 export async function publishBlogPost(id: number): Promise<ActionState> {
   try {
     const post = await setPublished(id, true);
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${id}`);
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/blog/${id}`);
     return { ok: true, post };
   } catch (err) {
     return { ok: false, fieldErrors: {}, formError: err instanceof Error ? err.message : "Failed to publish post" };
@@ -104,8 +106,9 @@ export async function publishBlogPost(id: number): Promise<ActionState> {
 export async function unpublishBlogPost(id: number): Promise<ActionState> {
   try {
     const post = await setPublished(id, false);
-    revalidatePath("/blog");
-    revalidatePath(`/blog/${id}`);
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
+    revalidatePath(`/dashboard/blog/${id}`);
     return { ok: true, post };
   } catch (err) {
     return { ok: false, fieldErrors: {}, formError: err instanceof Error ? err.message : "Failed to unpublish post" };
@@ -118,7 +121,8 @@ export async function unpublishBlogPost(id: number): Promise<ActionState> {
 export async function removeBlogPost(id: number): Promise<{ ok: true } | { ok: false; formError?: string }> {
   try {
     await deletePost(id);
-    revalidatePath("/blog");
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
     return { ok: true };
   } catch (err) {
     return { ok: false, formError: err instanceof Error ? err.message : "Failed to delete post" };
@@ -137,7 +141,8 @@ export async function bulkSetPublished(ids: number[], published: boolean): Promi
       .from("blog_posts")
       .update({ published, published_at: published ? new Date().toISOString() : undefined, updated_at: new Date().toISOString() })
       .in("id", ids);
-    revalidatePath("/blog");
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
     return { ok: true };
   } catch (err) {
     return { ok: false, formError: err instanceof Error ? err.message : "Failed to update posts" };
@@ -153,7 +158,8 @@ export async function bulkRemove(ids: number[]): Promise<{
   const supabase = supabaseAdmin;
   try {
     await supabase.from("blog_posts").delete().in("id", ids);
-    revalidatePath("/blog");
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
     return { ok: true };
   } catch (err) {
     return { ok: false, formError: err instanceof Error ? err.message : "Failed to delete posts" };
@@ -168,7 +174,8 @@ export async function getBlogCounts(): Promise<{
 } | { ok: false; formError?: string }> {
   try {
     const counts = await countPostsByFilter();
-    revalidatePath("/blog");
+    revalidatePath("/dashboard/blog");
+    revalidatePath("/dashboard");
     return { ok: true, counts };
   } catch (err) {
     return { ok: false, formError: err instanceof Error ? err.message : "Failed to load counts" };

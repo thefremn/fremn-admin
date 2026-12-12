@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { Pencil } from "lucide-react";
 import { CrmButton } from "@/components/ui/crm-button";
 
 export interface ActivityItem {
@@ -18,6 +19,10 @@ export interface DetailPanelProps {
   activities: ActivityItem[];
   onDismiss: () => void;
   onOpenRecord: () => void;
+  /** Label for the open action, e.g. "Edit post". */
+  openLabel?: string;
+  /** Show the open action as a primary button under the title (e.g. "Edit post"). */
+  primaryAction?: boolean;
   onDelete?: () => void;
   className?: string;
 }
@@ -29,6 +34,8 @@ export function DetailPanel({
   activities,
   onDismiss,
   onOpenRecord,
+  openLabel = "Open record",
+  primaryAction = false,
   onDelete,
   className,
 }: DetailPanelProps) {
@@ -54,18 +61,24 @@ export function DetailPanel({
         )}
         style={{ padding: "32px 28px" }}
       >
-        <h2 className="font-newsreader text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft mb-6">
+        <h2 className="font-sans text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft mb-4">
           {title}
         </h2>
+        {primaryAction && (
+          <CrmButton variant="pill-dark" onClick={onOpenRecord} className="mb-6 gap-2">
+            <Pencil size={14} className="shrink-0" />
+            {openLabel}
+          </CrmButton>
+        )}
 
         {/* Fields */}
         <div className="space-y-6 mb-8">
           {fields.map((field, i) => (
             <div key={i} className="space-y-1">
-              <p className="font-inter text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted uppercase tracking-wider">
+              <p className="font-sans text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted uppercase tracking-wider">
                 {field.label}
               </p>
-              <p className="font-inter text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink-soft">
+              <p className="font-sans text-[15px] font-[350] leading-[22px] tracking-[-0.15px] text-ink-soft">
                 {field.value}
               </p>
             </div>
@@ -78,12 +91,12 @@ export function DetailPanel({
             <div
               key={i}
               className={cn(
-                "relative pl-8 pb-8 font-inter text-[14px] font-[350] leading-[20px] tracking-[-0.1px]",
+                "relative pl-8 pb-8 font-sans text-[14px] font-[350] leading-[20px] tracking-[-0.1px]",
                 "activity-entry",
               )}
             >
               <time
-                className="absolute left-0 top-[2px] font-dm-mono text-[13px] font-[400] leading-[18px] tracking-normal text-ink-muted block"
+                className="absolute left-0 top-[2px] font-sans tabular-nums text-[13px] font-[400] leading-[18px] tracking-normal text-ink-muted block"
               >
                 {activity.time}
               </time>
@@ -95,7 +108,7 @@ export function DetailPanel({
               />
               <p className="text-ink">{activity.title}</p>
               {activity.copy && (
-                <p className="font-inter text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted mt-1 activity-copy">
+                <p className="font-sans text-[14px] font-[350] leading-[20px] tracking-[-0.1px] text-ink-muted mt-1 activity-copy">
                   {activity.copy}
                 </p>
               )}
@@ -114,7 +127,7 @@ export function DetailPanel({
             </CrmButton>
           )}
           <CrmButton variant="outline" onClick={onOpenRecord}>
-            Open record
+            {openLabel}
           </CrmButton>
         </div>
       </aside>
