@@ -13,6 +13,10 @@ export interface ListDemosInput {
   status?: DemoStatus | null;
   search?: string | null;
   page?: number;
+  /** created_at >= fromIso */
+  fromIso?: string;
+  /** created_at < toIso */
+  toIso?: string;
   pageSize?: number;
 }
 
@@ -24,6 +28,8 @@ export async function listDemos({
   status,
   search,
   page = 1,
+  fromIso,
+  toIso,
   pageSize = 50,
 }: ListDemosInput): Promise<ListDemosResult> {
   const pageNumber = Math.max(1, page);
@@ -39,6 +45,9 @@ export async function listDemos({
   if (status && isDemoStatus(status)) {
     query = query.eq("status", status);
   }
+
+  if (fromIso) query = query.gte("created_at", fromIso);
+  if (toIso) query = query.lt("created_at", toIso);
 
   if (search && search.trim()) {
     const term = `%${search.trim()}%`;

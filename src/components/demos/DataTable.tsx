@@ -7,6 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import type { DemoLead, DemoStatus } from "@/lib/db/types";
 import { DEMO_STATUSES } from "@/lib/db/statuses";
 import { StatusSelect } from "@/components/ui/status-select";
+import { ContactActions } from "@/components/ContactActions";
 
 interface DataTableProps {
   demos: DemoLead[];
@@ -80,13 +81,14 @@ export function DataTable({
                 <Checkbox
                   checked={allSelected}
                   onCheckedChange={onSelectAll}
-                  className="scale-75"
+                  aria-label="Select all"
                 />
               </th>
             )}
             <th className="h-[56px] px-4 pb-[10px]">Clinic &amp; doctor</th>
             <th className="h-[56px] px-4 pb-[10px]">City</th>
             <th className="h-[56px] px-4 pb-[10px]">Phone</th>
+            <th className="h-[56px] px-4 pb-[10px]">Reach out</th>
             <th className="h-[56px] px-4 pb-[10px]">Consent</th>
             <th className="h-[56px] px-4 pb-[10px]">Status</th>
             <th className="h-[56px] px-4 pb-[10px] text-right">Received</th>
@@ -123,7 +125,7 @@ export function DataTable({
                       onCheckedChange={(checked) => {
                         onRowSelect(id, checked);
                       }}
-                      className="scale-75"
+                     
                     />
                   </td>
                 )}
@@ -157,6 +159,9 @@ export function DataTable({
                       <Copy size={14} />
                     </button>
                   </div>
+                </td>
+                <td className="h-[56px] px-4 align-middle text-left">
+                  <ContactActions phone={demo.phone} name={demo.doctor_name || demo.clinic_name} size="sm" />
                 </td>
                 <td className="h-[56px] px-4 align-middle text-left">
                   <span className="font-sans text-[15px] leading-[22px] text-ink">

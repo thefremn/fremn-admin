@@ -435,3 +435,7 @@ tr.row-open > td:first-child {
 .blog-prose hr { border: 0; border-top: 1px solid var(--color-hairline); margin: 2em 0; }
 .blog-prose img { max-width: 100%; height: auto; border-radius: 8px; }
 .blog-prose figcaption { color: var(--color-ink-muted); font-size: 0.875em; margin-top: 0.5em; }
+
+/* Native controls (date pickers, scrollbars) follow the theme. */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }

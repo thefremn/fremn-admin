@@ -40,11 +40,17 @@ export async function listPosts({
   search,
   page = 1,
   pageSize = DEFAULT_PAGE_SIZE,
+  fromIso,
+  toIso,
 }: {
   filter?: "all" | "published" | "draft";
   search?: string | null;
   page?: number;
   pageSize?: number;
+  /** created_at >= fromIso */
+  fromIso?: string;
+  /** created_at < toIso */
+  toIso?: string;
 }): Promise<ListPostsResult> {
   const pageNumber = Math.max(1, page);
   const size = Math.max(1, Math.min(pageSize, 100));
@@ -61,6 +67,9 @@ export async function listPosts({
   } else if (filter === "draft") {
     query = query.eq("published", false);
   }
+
+  if (fromIso) query = query.gte("created_at", fromIso);
+  if (toIso) query = query.lt("created_at", toIso);
 
   if (search && search.trim()) {
     const term = `%${search.trim()}%`;

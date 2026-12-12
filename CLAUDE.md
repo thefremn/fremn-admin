@@ -53,7 +53,8 @@ app/
     demos/page.tsx
   actions/                server actions: blog.ts (save/publish/delete), crm.ts (setStatus, removeRecord)
   api/                    route handlers: blog, blog/[id], demos, requests, solvia-requests,
-                          stats (tab counts), overview (Overview tab data)
+                          stats (tab counts), overview (Overview tab data),
+                          export (CSV / XLSX of a table: date range + filters, or ?ids= for a selection)
 components/
   AppHeader, CRMShell, TabTrack, DataTable, DetailPanel, BulkBar, BlogForm, BodyEditor, ConfirmModal
   overview/Overview.tsx   stat tiles, activity charts (14D / 12W / 6M), status pipeline bars, recent activity
@@ -79,6 +80,11 @@ proxy.ts                  redirects unauthenticated /dashboard/* → /login, and
   server actions (`app/actions/*`) or route handlers (`app/api/*`), using
   `createAdminClient()` from `lib/supabase/server.ts`.
 - Route handlers must check `getApiUser()` and return 401 when it's null.
+- Server actions are callable by direct POST, so each one checks `getApiUser()` itself too.
+- List tabs filter by `created_at` with a `DateRange` (`lib/date-range.ts`): the browser sends
+  exact `from` / `to` instants (`rangeToQuery`), routes read them with `rangeFromSearchParams`.
+- Bulk delete: `removeRecords` in `actions/crm.ts` (one `.in("id", …)` query). Export columns
+  live in `lib/export/build.ts`; CSV cells are guarded against formula injection.
 - Server actions validate input (zod for blog), enforce slug uniqueness and call `revalidatePath`.
 - `lib/db/*` functions throw on Supabase errors; callers catch and surface them via toast.
 

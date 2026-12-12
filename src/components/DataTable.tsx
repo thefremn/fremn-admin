@@ -20,6 +20,8 @@ export interface DataTableProps<T> {
   data: T[];
   selectedIds: Set<string | number>;
   onRowSelect: (id: string | number, checked: boolean) => void;
+  /** Shift+click: set many rows at once. Falls back to calling onRowSelect per row. */
+  onRowsSelect?: (ids: (string | number)[], checked: boolean) => void;
   onSelectAll: (checked: boolean) => void;
   onRowClick?: (row: T) => void;
   selectedRowId: string | number | null;
@@ -36,6 +38,7 @@ export function DataTable<T>({
   data,
   selectedIds,
   onRowSelect,
+  onRowsSelect,
   onSelectAll,
   onRowClick,
   selectedRowId,
@@ -45,8 +48,26 @@ export function DataTable<T>({
   emptyState,
   className,
 }: DataTableProps<T>) {
-  const hasSelection = selectedIds.size > 0;
-  const allSelected = data.length > 0 && data.every((r) => selectedIds.has(getRowId(r)));
+  // The checkbox column is always there: it's how a selection starts.
+  const hasSelection = true;
+  const selectedOnPage = data.filter((r) => selectedIds.has(getRowId(r))).length;
+  const allSelected = data.length > 0 && selectedOnPage === data.length;
+  const someSelected = selectedOnPage > 0 && !allSelected;
+
+  // Shift+click selects every row between the last clicked checkbox and this one.
+  const lastIndex = React.useRef<number | null>(null);
+  const toggleRow = (index: number, checked: boolean, shift: boolean) => {
+    const anchor = lastIndex.current;
+    lastIndex.current = index;
+    if (shift && anchor !== null && anchor !== index && anchor < data.length) {
+      const [a, b] = anchor < index ? [anchor, index] : [index, anchor];
+      const ids = data.slice(a, b + 1).map(getRowId);
+      if (onRowsSelect) onRowsSelect(ids, checked);
+      else ids.forEach((id) => onRowSelect(id, checked));
+      return;
+    }
+    onRowSelect(getRowId(data[index]), checked);
+  };
 
   return (
     <div className={cn("relative w-full", className)}>
@@ -68,11 +89,12 @@ export function DataTable<T>({
           <thead>
             <tr className="text-[12px] font-sans tabular-nums font-[400] leading-[18px] tracking-[1.2px] text-ink-eyebrow uppercase">
               {hasSelection && (
-                <th className="h-[56px] px-4 pb-[10px] text-center">
+                <th className="h-[56px] w-12 px-4 pb-[10px] text-center">
                   <Checkbox
                     checked={allSelected}
-                    onCheckedChange={onSelectAll}
-                    className="scale-75"
+                    indeterminate={someSelected}
+                    onCheckedChange={(checked) => onSelectAll(someSelected ? true : checked)}
+                    aria-label={allSelected ? "Clear selection on this page" : "Select all on this page"}
                   />
                 </th>
               )}
@@ -108,18 +130,20 @@ export function DataTable<T>({
                 return (
                   <tr
                     key={id}
+                    aria-selected={isChecked}
                     className={cn(
                       "group cursor-pointer border-b border-hairline hover:bg-surface-track transition-colors",
+                      isChecked ? "bg-accent/[0.07]" : "",
                       isSelected ? "surface-track row-open" : "",
                     )}
                     onClick={() => onRowClick?.(row)}
                   >
                     {hasSelection && (
-                      <td className="h-[56px] px-4 text-center">
+                      <td className="h-[56px] w-12 px-4 text-center" onClick={(e) => e.stopPropagation()}>
                         <Checkbox
                           checked={isChecked}
-                          onCheckedChange={(checked) => onRowSelect(id, checked)}
-                          className="scale-75"
+                          onCheckedChange={(checked, e) => toggleRow(index, checked, e.shiftKey)}
+                          aria-label="Select row"
                         />
                       </td>
                     )}

@@ -4,6 +4,7 @@ import {
   createPost,
   slugExists,
 } from "@/lib/db/blog";
+import { rangeFromSearchParams } from "@/lib/date-range";
 
 export const dynamic = "force-dynamic";
 
@@ -25,7 +26,7 @@ export async function GET(request: Request) {
     published === "true" ? "published" : published === "false" ? "draft" : "all";
 
   try {
-    const result = await listPosts({ filter, search, page, pageSize });
+    const result = await listPosts({ filter, search, page, pageSize, ...rangeFromSearchParams(searchParams) });
     return Response.json(result);
   } catch (err) {
     return Response.json(

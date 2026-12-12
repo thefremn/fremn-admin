@@ -16,17 +16,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { saveBlogPost, unpublishBlogPost, removeBlogPost, listBlogTags } from "@/app/actions/blog";
 import { BodyEditor } from "@/components/BodyEditor";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { DeleteDialog } from "@/components/DeleteDialog";
 
 export interface BlogFormProps {
   mode: "new" | "edit";
@@ -80,6 +70,7 @@ export function BlogForm({ mode, initial }: BlogFormProps) {
   const [saving, setSaving] = useState(false);
   const [publishing, setPublishing] = useState(false);
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [readTimeOverridden, setReadTimeOverridden] = useState(false);
   // Timestamps from the last successful save; falls back to the loaded post.
   const [savedMeta, setSavedMeta] = useState<{ published_at: string | null; updated_at: string } | null>(null);
@@ -349,6 +340,7 @@ export function BlogForm({ mode, initial }: BlogFormProps) {
   }, [postId]);
 
   const handleDelete = useCallback(async () => {
+    setDeleting(true);
     try {
       const res = await removeBlogPost(postId!);
       if (res.ok) {
@@ -356,9 +348,13 @@ export function BlogForm({ mode, initial }: BlogFormProps) {
         router.push("/dashboard/blog");
       } else {
         setFormError(res.formError || "Failed to delete.");
+        setDeleteConfirmOpen(false);
       }
     } catch (err) {
       setFormError(err instanceof Error ? err.message : "Failed to delete.");
+      setDeleteConfirmOpen(false);
+    } finally {
+      setDeleting(false);
     }
   }, [postId, router]);
 
@@ -779,32 +775,29 @@ export function BlogForm({ mode, initial }: BlogFormProps) {
             >
               <ExternalLink size={14} className="mr-1" /> Preview
             </Button>
-            <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
-              {/* Base UI: render the trigger AS the Button, so there's one <button>, not two nested. */}
-              <AlertDialogTrigger
-                render={
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-xs font-sans tabular-nums w-full justify-start text-red-600 dark:text-red-400 hover:bg-red-600/5"
-                  />
-                }
-              >
-                <Trash2 size={14} className="mr-1" /> Delete
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Delete {form.title || "this post"}?</AlertDialogTitle>
-                  <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel onClick={() => setDeleteConfirmOpen(false)}>Cancel</AlertDialogCancel>
-                  <AlertDialogAction onClick={handleDelete} variant="destructive">
-                    Delete
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDeleteConfirmOpen(true)}
+              disabled={saving || publishing || deleting}
+              className="text-xs w-full justify-start text-red-600 dark:text-red-400 hover:bg-red-600/5"
+            >
+              <Trash2 size={14} className="mr-1" /> Delete post
+            </Button>
+            <DeleteDialog
+              open={deleteConfirmOpen}
+              title="Delete this post?"
+              description={
+                <>
+                  <span className="font-[500] text-ink-soft">{form.title || "This post"}</span> will be removed
+                  {form.published ? " and taken off the website" : ""}.
+                </>
+              }
+              loading={deleting}
+              onConfirm={handleDelete}
+              onCancel={() => setDeleteConfirmOpen(false)}
+            />
           </div>
         </div>
       </form>

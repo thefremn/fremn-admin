@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/select";
 import type { DemoLead, DemoStatus } from "@/lib/db/types";
 import { statusTone, toneClass } from "@/lib/status-tone";
+import { ContactActions } from "@/components/ContactActions";
 
 interface DetailPanelProps {
   demo: DemoLead | null;
@@ -130,6 +131,7 @@ export function DetailPanel({
       </div>
 
       <div className="flex-1 overflow-y-auto p-6 space-y-6">
+        <ContactActions phone={demo.phone} name={demo.doctor_name || demo.clinic_name} size="md" />
         <div className="space-y-3">
           {[
             "clinic_name",

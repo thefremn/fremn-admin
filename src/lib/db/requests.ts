@@ -14,6 +14,10 @@ export interface ListRequestsInput {
   status?: RequestStatus | null;
   search?: string | null;
   page?: number;
+  /** created_at >= fromIso */
+  fromIso?: string;
+  /** created_at < toIso */
+  toIso?: string;
 }
 
 function isRequestStatus(value: unknown): value is RequestStatus {
@@ -24,6 +28,8 @@ export async function listRequests({
   status,
   search,
   page = 1,
+  fromIso,
+  toIso,
 }: ListRequestsInput): Promise<ListRequestsResult> {
   const pageNumber = Math.max(1, page);
   const from = (pageNumber - 1) * PAGE_SIZE;
@@ -37,6 +43,9 @@ export async function listRequests({
   if (status && isRequestStatus(status)) {
     query = query.eq("status", status);
   }
+
+  if (fromIso) query = query.gte("created_at", fromIso);
+  if (toIso) query = query.lt("created_at", toIso);
 
   if (search && search.trim()) {
     const term = `%${search.trim()}%`;

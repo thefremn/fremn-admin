@@ -6,6 +6,7 @@ import {
   deleteRequest,
 } from "@/lib/db/requests";
 import { REQUEST_STATUSES } from "@/lib/db/statuses";
+import { rangeFromSearchParams } from "@/lib/date-range";
 
 export const dynamic = "force-dynamic";
 
@@ -24,7 +25,7 @@ export async function GET(request: Request) {
   const page = Number(searchParams.get("page") || "1");
 
   try {
-    const result = await listRequests({ status, search, page });
+    const result = await listRequests({ status, search, page, ...rangeFromSearchParams(searchParams) });
     const counts = await countRequestsByStatus();
     return Response.json({
       requests: result.rows,

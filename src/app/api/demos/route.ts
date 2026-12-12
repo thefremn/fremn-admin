@@ -6,10 +6,17 @@ import {
   deleteDemo,
 } from "@/lib/db/demos";
 import { DEMO_STATUSES } from "@/lib/db/statuses";
+import { rangeFromSearchParams } from "@/lib/date-range";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
+  const user = await getApiUser();
+
+  if (!user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   const { searchParams } = new URL(request.url);
   const status = (searchParams.get("status") || undefined) as
     | (typeof DEMO_STATUSES)[number]
@@ -18,7 +25,7 @@ export async function GET(request: Request) {
   const page = Number(searchParams.get("page") || "1");
 
   try {
-    const result = await listDemos({ status, search, page });
+    const result = await listDemos({ status, search, page, ...rangeFromSearchParams(searchParams) });
     const counts = await countDemosByStatus();
     return Response.json({
       demos: result.rows,

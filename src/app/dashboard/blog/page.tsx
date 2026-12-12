@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { CrmButton } from "@/components/ui/crm-button";
 import { StatusTag } from "@/components/ui/status-tag";
 import { RowEditButton } from "@/components/RowEditButton";
+import { DeleteDialog } from "@/components/DeleteDialog";
 import { DataTable } from "@/components/DataTable";
 import { EmptyState } from "@/components/ui/empty-state";
 import { BulkBar } from "@/components/BulkBar";
@@ -165,10 +166,14 @@ export default function BlogPage() {
     }
   };
 
+  // Which delete is awaiting confirmation: the open post, or the selection.
+  const [confirmDelete, setConfirmDelete] = useState<null | "single" | "bulk">(null);
+  const [deleting, setDeleting] = useState(false);
+
   const handleDelete = async () => {
     if (!row) return;
-    if (!window.confirm(`Delete "${row.title}"? This cannot be undone.`)) return;
     setError(null);
+    setDeleting(true);
     try {
       const res = await fetch(`/api/blog/${row.id}`, { method: "DELETE" });
       if (!res.ok) {
@@ -181,13 +186,16 @@ export default function BlogPage() {
       toast.success("Post deleted");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to delete post");
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(null);
     }
   };
 
   const handleBulkDelete = async () => {
     const ids = Array.from(selectedIds);
     if (ids.length === 0) return;
-    if (!window.confirm(`Delete ${ids.length} post(s)? This cannot be undone.`)) return;
+    setDeleting(true);
     try {
       const res = await bulkRemove(ids);
       if (!res.ok) {
@@ -198,6 +206,9 @@ export default function BlogPage() {
       toast.success("Posts deleted");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Bulk delete failed");
+    } finally {
+      setDeleting(false);
+      setConfirmDelete(null);
     }
   };
 
@@ -360,9 +371,7 @@ export default function BlogPage() {
           <BulkBar
             selectedCount={selectedIds.size}
             onClear={() => setSelectedIds(new Set())}
-            onExportCSV={() => {}}
-            onMarkHandled={() => {}}
-            onDelete={handleBulkDelete}
+            onDelete={() => setConfirmDelete("bulk")}
           />
         )}
 
@@ -434,7 +443,7 @@ export default function BlogPage() {
               </Button>
               <Button
                 variant="ghost"
-                onClick={() => handleDelete()}
+                onClick={() => setConfirmDelete("single")}
                 className="px-4"
               >
                 Delete
@@ -443,6 +452,23 @@ export default function BlogPage() {
           </div>
         )}
       </div>
+      <DeleteDialog
+        open={confirmDelete !== null}
+        title={confirmDelete === "bulk" ? `Delete ${selectedIds.size} posts?` : "Delete this post?"}
+        description={
+          confirmDelete === "bulk" ? (
+            `The ${selectedIds.size} selected posts will be removed.`
+          ) : (
+            <>
+              <span className="font-[500] text-ink-soft">{row?.title}</span> will be removed
+              {row?.published ? " and taken off the website" : ""}.
+            </>
+          )
+        }
+        loading={deleting}
+        onConfirm={confirmDelete === "bulk" ? handleBulkDelete : handleDelete}
+        onCancel={() => setConfirmDelete(null)}
+      />
     </CRMShell>
   );
 }

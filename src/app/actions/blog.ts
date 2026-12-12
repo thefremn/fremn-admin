@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/server";
+import { getApiUser } from "@/lib/api-auth";
 import { blogPostSchema, type BlogPostInput } from "@/lib/blog/validate";
 import {
   createPost,
@@ -16,6 +17,10 @@ import {
 
 const supabaseAdmin = createAdminClient();
 
+/* Server actions are reachable by direct POST, so each one checks the session itself. */
+const NOT_SIGNED_IN = "You are signed out. Sign in again and retry.";
+const signedIn = async () => (await getApiUser()) !== null;
+
 type ActionState =
   | { ok: true; post: Awaited<ReturnType<typeof createPost>> }
   | { ok: false; fieldErrors: Record<string, string[]>; formError?: string };
@@ -24,6 +29,7 @@ type ActionState =
 /*  saveBlogPost (create or update)                                   */
 /* ------------------------------------------------------------------ */
 export async function saveBlogPost(input: BlogPostInput & { id?: number }): Promise<ActionState> {
+  if (!(await signedIn())) return { ok: false, fieldErrors: {}, formError: NOT_SIGNED_IN };
   // Validate with zod.
   const parsed = blogPostSchema.safeParse(input);
   if (!parsed.success) {
@@ -92,6 +98,7 @@ export async function saveBlogPost(input: BlogPostInput & { id?: number }): Prom
 /*  publishBlogPost / unpublishBlogPost                               */
 /* ------------------------------------------------------------------ */
 export async function publishBlogPost(id: number): Promise<ActionState> {
+  if (!(await signedIn())) return { ok: false, fieldErrors: {}, formError: NOT_SIGNED_IN };
   try {
     const post = await setPublished(id, true);
     revalidatePath("/dashboard/blog");
@@ -104,6 +111,7 @@ export async function publishBlogPost(id: number): Promise<ActionState> {
 }
 
 export async function unpublishBlogPost(id: number): Promise<ActionState> {
+  if (!(await signedIn())) return { ok: false, fieldErrors: {}, formError: NOT_SIGNED_IN };
   try {
     const post = await setPublished(id, false);
     revalidatePath("/dashboard/blog");
@@ -119,6 +127,7 @@ export async function unpublishBlogPost(id: number): Promise<ActionState> {
 /*  removeBlogPost                                                    */
 /* ------------------------------------------------------------------ */
 export async function removeBlogPost(id: number): Promise<{ ok: true } | { ok: false; formError?: string }> {
+  if (!(await signedIn())) return { ok: false, formError: NOT_SIGNED_IN };
   try {
     await deletePost(id);
     revalidatePath("/dashboard/blog");
@@ -135,12 +144,14 @@ export async function removeBlogPost(id: number): Promise<{ ok: true } | { ok: f
 export async function bulkSetPublished(ids: number[], published: boolean): Promise<{
   ok: true;
 } | { ok: false; formError?: string }> {
+  if (!(await signedIn())) return { ok: false, formError: NOT_SIGNED_IN };
   const supabase = supabaseAdmin;
   try {
-    await supabase
+    const { error } = await supabase
       .from("blog_posts")
       .update({ published, published_at: published ? new Date().toISOString() : undefined, updated_at: new Date().toISOString() })
       .in("id", ids);
+    if (error) throw new Error(error.message);
     revalidatePath("/dashboard/blog");
     revalidatePath("/dashboard");
     return { ok: true };
@@ -155,9 +166,11 @@ export async function bulkSetPublished(ids: number[], published: boolean): Promi
 export async function bulkRemove(ids: number[]): Promise<{
   ok: true;
 } | { ok: false; formError?: string }> {
+  if (!(await signedIn())) return { ok: false, formError: NOT_SIGNED_IN };
   const supabase = supabaseAdmin;
   try {
-    await supabase.from("blog_posts").delete().in("id", ids);
+    const { error } = await supabase.from("blog_posts").delete().in("id", ids);
+    if (error) throw new Error(error.message);
     revalidatePath("/dashboard/blog");
     revalidatePath("/dashboard");
     return { ok: true };
@@ -172,6 +185,7 @@ export async function bulkRemove(ids: number[]): Promise<{
 export async function getBlogCounts(): Promise<{
   ok: true; counts: { all: number; published: number; draft: number };
 } | { ok: false; formError?: string }> {
+  if (!(await signedIn())) return { ok: false, formError: NOT_SIGNED_IN };
   try {
     const counts = await countPostsByFilter();
     revalidatePath("/dashboard/blog");
@@ -186,6 +200,7 @@ export async function getBlogCounts(): Promise<{
 /*  listTags                                                          */
 /* ------------------------------------------------------------------ */
 export async function listBlogTags(): Promise<string[]> {
+  if (!(await signedIn())) return [];
   return listTags();
 }
 

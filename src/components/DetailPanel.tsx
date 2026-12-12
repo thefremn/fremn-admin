@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { Pencil } from "lucide-react";
 import { CrmButton } from "@/components/ui/crm-button";
+import { ContactActions, type ContactInfo } from "@/components/ContactActions";
 
 export interface ActivityItem {
   time: string; // mono timestamp
@@ -23,6 +24,8 @@ export interface DetailPanelProps {
   openLabel?: string;
   /** Show the open action as a primary button under the title (e.g. "Edit post"). */
   primaryAction?: boolean;
+  /** Shows WhatsApp / Email / Call buttons under the title. */
+  contact?: ContactInfo;
   onDelete?: () => void;
   className?: string;
 }
@@ -36,6 +39,7 @@ export function DetailPanel({
   onOpenRecord,
   openLabel = "Open record",
   primaryAction = false,
+  contact,
   onDelete,
   className,
 }: DetailPanelProps) {
@@ -64,6 +68,7 @@ export function DetailPanel({
         <h2 className="font-sans text-[32px] font-[600] leading-[38px] tracking-[-1px] text-ink-soft mb-4">
           {title}
         </h2>
+        {contact && <ContactActions {...contact} size="md" className="mb-6" />}
         {primaryAction && (
           <CrmButton variant="pill-dark" onClick={onOpenRecord} className="mb-6 gap-2">
             <Pencil size={14} className="shrink-0" />

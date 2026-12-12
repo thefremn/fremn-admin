@@ -10,7 +10,7 @@ import type { DemoLead, DemoStatus } from "@/lib/db/types";
 import { DataTable } from "@/components/demos/DataTable";
 import { DetailPanel } from "@/components/demos/DetailPanel";
 import { BulkBar } from "@/components/demos/BulkBar";
-import { DeleteDialog } from "@/components/demos/DeleteDialog";
+import { DeleteDialog } from "@/components/DeleteDialog";
 import { ErrorLine } from "@/components/demos/ErrorLine";
 import { DemoSkeleton } from "@/components/demos/DemoSkeleton";
 import { SearchField } from "@/components/demos/SearchField";
@@ -382,8 +382,16 @@ export default function DemosPage() {
 
       <DeleteDialog
         open={deleteDialogOpen}
-        clinicName={deleteTarget?.clinicName ?? ""}
-        count={deleteTarget ? (deleteTarget.id === "0" ? selectedIds.size : 1) : 0}
+        title={deleteTarget?.id === "0" ? `Delete ${selectedIds.size} demos?` : "Delete this demo?"}
+        description={
+          deleteTarget?.id === "0" ? (
+            `The ${selectedIds.size} selected demos will be removed.`
+          ) : (
+            <>
+              <span className="font-[500] text-ink-soft">{deleteTarget?.clinicName}</span> will be removed.
+            </>
+          )
+        }
         onConfirm={handleDelete}
         onCancel={() => setDeleteDialogOpen(false)}
         loading={deletingId !== null}
