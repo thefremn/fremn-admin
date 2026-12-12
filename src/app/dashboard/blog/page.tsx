@@ -68,8 +68,8 @@ export default function BlogPage() {
         const body = (await res.json().catch(() => null)) as { error?: string };
         throw new Error(body?.error ?? `Failed to load posts (${res.status})`);
       }
-      const result = (await res.json()) as { posts: BlogPostRow[]; total: number };
-      setData(result.posts || []);
+      const result = (await res.json()) as { rows: BlogPostRow[]; total: number };
+      setData(result.rows || []);
 
       const countsRes = await getBlogCounts();
       if (countsRes.ok) {
@@ -77,7 +77,7 @@ export default function BlogPage() {
         setCounts({ all, published, draft });
         const now = new Date();
         const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
-        const last30 = (result.posts || []).filter(
+        const last30 = (result.rows || []).filter(
           (p) => p.published_at && new Date(p.published_at) >= thirtyDaysAgo,
         ).length;
         setStats({ total: all, published, draft, last30 });

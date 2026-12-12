@@ -1015,8 +1015,8 @@ function BlogPostsArea() {
     const params = new URLSearchParams({ pageSize: "100", ...rangeToQuery(range) });
     fetch(`/api/blog?${params}`, { cache: "no-store" })
       .then(async (res) => {
-        const body = await res.json();
-        if (!res.ok) throw new Error(body?.error ?? "Failed to load posts");
+        const body = (await res.json().catch(() => null)) as { rows?: BlogPost[]; error?: string } | null;
+        if (!res.ok || !body) throw new Error(body?.error ?? `Failed to load posts (${res.status})`);
         if (!cancelled) {
           setData((body.rows ?? []) as BlogPost[]);
           setSelectedIds(new Set());
